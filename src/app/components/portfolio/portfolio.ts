@@ -8,8 +8,16 @@ import { ScrollAnimationDirective } from '../../directives/scroll-animation';
   styleUrl: './portfolio.scss'
 })
 export class Portfolio {
+  isModalOpen = false;
+
   showMaflexNotice(event: Event) {
     event.preventDefault();
-    alert('Este proyecto es confidencial y de uso exclusivo de Maflex. No tiene acceso público, pero podemos mostrarte una demostración en vivo de su funcionamiento durante una reunión técnica.');
+    this.isModalOpen = true;
+    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+  }
+
+  closeModal() {
+    this.isModalOpen = false;
+    document.body.style.overflow = ''; // Restore scrolling
   }
 }
