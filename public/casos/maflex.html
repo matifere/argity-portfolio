@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Panel de despacho y app de repartidor de Maflex Logística: pantallas, arquitectura y los problemas que resolvió.">
+<meta name="description" content="Panel de despacho y app de repartidor de Maflex Logística: pantallas y arquitectura.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Maflex Logística — Argity">
-<meta property="og:description" content="Panel de despacho y app de repartidor de Maflex Logística: pantallas, arquitectura y los problemas que resolvió.">
+<meta property="og:description" content="Panel de despacho y app de repartidor de Maflex Logística: pantallas y arquitectura.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚚</text></svg>">
 <title>Maflex Logística</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,10 +163,6 @@ section{padding:64px 0 0}
 .inp .mic{margin-left:auto;width:20px;height:20px;border-radius:50%;background:rgba(68,138,255,.18);border:1px solid rgba(68,138,255,.5);flex:none}
 
 /* cierre */
-.solved{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:26px}
-.sv{padding:18px 19px;border-radius:12px;background:var(--glass);border:1px solid var(--edge);border-top:2px solid var(--sc,var(--blue))}
-.sv b{display:block;font-family:var(--fm);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--sc,var(--blue));margin-bottom:8px}
-.sv p{font-size:14px;color:var(--txt-2);line-height:1.5}
 .stackrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px}
 .stackrow span{font-family:var(--fm);font-size:11.5px;padding:6px 11px;border:1px solid var(--edge);border-radius:7px;background:var(--glass);color:var(--txt-2)}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
@@ -541,26 +537,6 @@ img{max-width:100%}
 </section>
 
 <section>
-  <div class="sec-head"><h2>Qué resolvió</h2><span class="eyebrow">Lo esencial</span></div>
-  <div class="solved">
-    <div class="sv" style="--sc:var(--e-curso)">
-      <b>Los dos lados, iguales</b>
-      <p>El admin publicaba un recorrido y el teléfono no se enteraba hasta reiniciar la app. Ahora el cambio viaja al instante — y si el canal en vivo se cae, un sondeo lo cubre sin que nadie note nada.</p>
-    </div>
-    <div class="sv" style="--sc:var(--e-final)">
-      <b>Entregas verificables</b>
-      <p>Marcar entregado exige estar a menos de 500 m del cliente. La ubicación sale del pin que el admin puso en el mapa, no de un texto escrito a mano.</p>
-    </div>
-    <div class="sv" style="--sc:var(--e-cancel)">
-      <b>Cortar el acceso de verdad</b>
-      <p>Dar de baja a un repartidor no esperaba a que venciera su sesión: la base borra sus sesiones abiertas y la app se cierra sola, en el momento.</p>
-    </div>
-    <div class="sv" style="--sc:var(--e-armando)">
-      <b>Nada se pierde</b>
-      <p>Eliminar un cliente no borra su historial de ventas: sale del listado, pero los pedidos y recorridos viejos conservan su nombre, dirección y coordenadas.</p>
-    </div>
-  </div>
-
   <div class="stackrow">
     <span>Flutter</span><span>Dart</span><span>Cubit / Bloc</span><span>PostgreSQL</span><span>Supabase autoalojado</span>
     <span>Row Level Security</span><span>Realtime</span><span>OpenStreetMap</span><span>OSRM</span><span>GPS en segundo plano</span>
