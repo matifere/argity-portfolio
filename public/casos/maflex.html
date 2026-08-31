@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Panel de despacho y app de repartidor de Maflex Logística: pantallas, arquitectura y los problemas que resolvió.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Maflex Logística — Argity">
+<meta property="og:description" content="Panel de despacho y app de repartidor de Maflex Logística: pantallas, arquitectura y los problemas que resolvió.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚚</text></svg>">
+<title>Maflex Logística</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap">
+<style>
+/* Página monotema a propósito: replica el mundo visual de la app,
+   que es dark glassmorphic. Todo color se pinta explícito. */
+:root{
+  --page:#070d16; --page-2:#0b1421;
+  --slate-900:#0F172A; --slate-800:#1E293B;
+  --glass:rgba(255,255,255,.04); --glass-2:rgba(255,255,255,.065);
+  --edge:rgba(255,255,255,.08); --edge-2:rgba(255,255,255,.14);
+  --txt:#f2f6fb; --txt-2:rgba(255,255,255,.72); --txt-3:rgba(255,255,255,.42);
+  --blue:#448AFF; --cyan:#18FFFF;
+  --e-armando:#FFAB40; --e-listo:#448AFF; --e-curso:#E040FB; --e-final:#69F0AE; --e-cancel:#FF5252;
+  --fd:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --fa:"Roboto","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--page);
+  background-image:radial-gradient(900px 500px at 15% -8%,rgba(68,138,255,.13),transparent 60%),
+                   radial-gradient(760px 460px at 92% 4%,rgba(224,64,251,.09),transparent 60%);
+  color:var(--txt);font-family:var(--fd);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 100px}
+h1,h2,h3{margin:0;letter-spacing:-.025em;text-wrap:balance}
+p{margin:0}
+.mono{font-family:var(--fm)}
+.eyebrow{font-family:var(--fm);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--txt-3)}
+
+/* hero compacto */
+.hero{padding:74px 0 40px}
+.hero h1{font-size:clamp(40px,6.6vw,74px);font-weight:800;line-height:.95;margin-top:16px}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero .sub{font-size:18px;color:var(--txt-2);max-width:560px;margin-top:18px;font-weight:400}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.meta span{font-family:var(--fm);font-size:11.5px;letter-spacing:.05em;color:var(--txt-2);border:1px solid var(--edge);background:var(--glass);padding:6px 11px;border-radius:20px}
+
+/* secciones */
+section{padding:64px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:26px;border-bottom:1px solid var(--edge)}
+.sec-head h2{font-size:clamp(23px,3vw,31px);font-weight:700}
+.sec-head .eyebrow{margin-left:auto}
+.cap{font-family:var(--fm);font-size:11.5px;letter-spacing:.05em;color:var(--txt-3);margin-top:12px}
+.cap b{color:var(--txt-2);font-weight:500}
+
+/* marcos */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.frame{background:linear-gradient(160deg,var(--slate-900),var(--slate-800) 55%,var(--slate-900));
+  border:1px solid var(--edge);border-radius:12px;overflow:hidden;
+  box-shadow:0 2px 6px rgba(0,0,0,.5),0 26px 60px -30px rgba(0,0,0,.95);font-family:var(--fa)}
+.chrome{display:flex;align-items:center;gap:7px;padding:9px 14px;border-bottom:1px solid var(--edge);background:rgba(0,0,0,.28)}
+.chrome i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);display:block}
+.chrome span{margin-left:12px;font-family:var(--fm);font-size:10.5px;color:var(--txt-3);letter-spacing:.06em}
+
+/* sidebar admin */
+.adm{display:grid;grid-template-columns:174px 1fr}
+.nav{border-right:1px solid var(--edge);padding:14px 0;background:rgba(0,0,0,.18)}
+.nav .g{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-3);padding:10px 15px 6px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 15px;font-size:12.5px;color:var(--txt-2);text-decoration:none;border-left:2px solid transparent}
+.nav a.on{color:#fff;font-weight:500;border-left-color:var(--blue);background:rgba(68,138,255,.13)}
+.nav a .d{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
+.nav a.on .d{opacity:1;background:var(--blue)}
+
+/* piezas de UI */
+.pane{padding:18px 20px 22px}
+.ptitle{font-size:16px;font-weight:700;letter-spacing:-.01em;font-family:var(--fd)}
+.psub{font-size:11.5px;color:var(--txt-3);margin-top:3px}
+.row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:15px;flex-wrap:wrap}
+.btn{font-family:var(--fa);font-size:11.5px;font-weight:500;padding:7px 13px;border-radius:9px;border:1px solid var(--blue);color:var(--blue);background:rgba(68,138,255,.12);white-space:nowrap}
+.btn.solid{background:var(--blue);color:#04101f;border-color:var(--blue);font-weight:700}
+.btn.ghost{border-color:var(--edge-2);color:var(--txt-2);background:var(--glass)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid var(--edge);font-size:12px;color:var(--txt-3);flex:1;min-width:150px}
+.search::before{content:"";width:11px;height:11px;border:1.6px solid var(--txt-3);border-radius:50%;flex:none}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:12px}
+.pill{font-family:var(--fa);font-size:9.5px;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:20px;white-space:nowrap;border:1px solid currentColor}
+.p-armando{color:var(--e-armando)} .p-listo{color:var(--e-listo)} .p-curso{color:var(--e-curso)}
+.p-final{color:var(--e-final)} .p-cancel{color:var(--e-cancel)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.kpi{padding:14px 15px;border-radius:12px;background:var(--glass);border:1px solid var(--edge)}
+.kpi b{display:block;font-family:var(--fd);font-size:27px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10.5px;color:var(--txt-3);letter-spacing:.04em}
+.alert{display:flex;gap:12px;align-items:center;padding:13px 15px;border-radius:12px;background:rgba(255,82,82,.13);border:1px solid rgba(255,82,82,.45);margin-bottom:16px}
+.alert .ic{width:26px;height:26px;border-radius:50%;border:2px solid var(--e-cancel);color:var(--e-cancel);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.alert b{font-size:12.5px;display:block}
+.alert p{font-size:11px;color:var(--txt-2);margin-top:2px}
+.alert .lnk{margin-left:auto;color:var(--e-cancel);font-size:11px;font-weight:700;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;background:var(--glass);border:1px solid var(--edge)}
+.item .n{font-family:var(--fm);font-size:11px;color:var(--txt-3);font-variant-numeric:tabular-nums;width:16px}
+.item .t{display:block;font-size:12.5px;color:var(--txt);font-weight:500}
+.item .s{display:block;font-size:10.5px;color:var(--txt-3);margin-top:2px}
+.item.hi{border-color:rgba(224,64,251,.55);background:rgba(224,64,251,.09)}
+.item.done{opacity:.62}
+.grip{display:grid;gap:2.5px;opacity:.45}
+.grip i{display:block;width:11px;height:1.5px;background:currentColor}
+.acts{display:flex;gap:6px}
+.acts b{font-size:9.5px;font-weight:500;color:var(--txt-2);border:1px solid var(--edge-2);border-radius:6px;padding:3px 7px}
+
+/* mapa */
+.map{border-radius:12px;overflow:hidden;border:1px solid var(--edge);background:#0c1520;display:flex;flex-direction:column}
+.map .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--edge);font-family:var(--fm);font-size:10px;letter-spacing:.07em;color:var(--txt-3)}
+.map .hd .live{color:var(--e-final);font-weight:600}
+.map svg{display:block;width:100%;height:auto}
+.map .ft{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--edge)}
+.map .ft div{background:#0c1520;padding:9px 12px}
+.map .ft b{display:block;font-family:var(--fd);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.map .ft span{font-size:9.5px;color:var(--txt-3);letter-spacing:.06em;text-transform:uppercase}
+@keyframes ping{0%{r:4;opacity:.9}70%{r:16;opacity:0}100%{r:16;opacity:0}}
+.ping{animation:ping 2.6s cubic-bezier(.2,.6,.4,1) infinite}
+@media (prefers-reduced-motion:reduce){.ping{animation:none;opacity:.22}}
+
+/* grid de capturas chicas */
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;margin-top:26px}
+.shot .frame{border-radius:11px}
+.shot .pane{padding:15px 16px 18px}
+
+/* teléfonos */
+.phones{display:flex;gap:20px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+.phone{flex:0 0 258px;scroll-snap-align:start}
+.phone .body{background:linear-gradient(170deg,var(--slate-900),var(--slate-800) 60%,var(--slate-900));
+  border:1px solid var(--edge-2);border-radius:26px;padding:8px;
+  box-shadow:0 2px 6px rgba(0,0,0,.5),0 24px 50px -26px rgba(0,0,0,.95)}
+.phone .scr{background:rgba(0,0,0,.24);border:1px solid var(--edge);border-radius:19px;overflow:hidden;display:flex;flex-direction:column;height:492px;font-family:var(--fa)}
+.ph-hd{padding:13px 14px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--edge);flex:none}
+.ph-hd b{font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:-.01em}
+.ph-hd span{font-family:var(--fm);font-size:9.5px;color:var(--txt-3)}
+.ph-b{padding:12px;display:flex;flex-direction:column;gap:9px;flex:1;overflow:hidden}
+.ph-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--edge);background:rgba(0,0,0,.4);flex:none}
+.ph-tabs div{padding:9px 3px 8px;text-align:center;font-size:9px;color:var(--txt-3);letter-spacing:.02em}
+.ph-tabs div.on{color:var(--blue);font-weight:700;box-shadow:inset 0 2px 0 var(--blue)}
+.c{background:var(--glass);border:1px solid var(--edge);border-radius:12px;padding:11px 12px}
+.c .lb{display:block;font-family:var(--fm);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-3)}
+.c .bg{display:block;font-family:var(--fd);font-size:14px;font-weight:700;margin-top:4px;letter-spacing:-.01em}
+.c .sm{display:block;font-size:10.5px;color:var(--txt-2);margin-top:3px;line-height:1.45}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;background:var(--e-final);border-radius:3px}
+.tap{margin-top:10px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.03em;padding:9px;border-radius:10px;background:var(--blue);color:#04101f}
+.tap.g{background:transparent;color:var(--txt-2);border:1px solid var(--edge-2);font-weight:500}
+.tap.ok{background:var(--e-final);color:#052015}
+.msg{max-width:82%;padding:8px 11px;border-radius:12px;font-size:10.5px;line-height:1.45}
+.msg.them{background:var(--glass-2);border:1px solid var(--edge);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:rgba(68,138,255,.2);border:1px solid rgba(68,138,255,.45);align-self:flex-end;border-bottom-right-radius:4px}
+.msg .w{display:block;font-family:var(--fm);font-size:8px;color:var(--txt-3);margin-top:4px;letter-spacing:.05em}
+.audio{display:flex;align-items:center;gap:8px}
+.audio .pl{width:20px;height:20px;border-radius:50%;background:var(--blue);color:#04101f;display:grid;place-items:center;font-size:8px;flex:none}
+.wave{display:flex;align-items:center;gap:2px;height:16px;flex:1}
+.wave i{display:block;width:2px;border-radius:1px;background:var(--txt-3)}
+.inp{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--edge);font-size:10.5px;color:var(--txt-3);margin-top:auto}
+.inp .mic{margin-left:auto;width:20px;height:20px;border-radius:50%;background:rgba(68,138,255,.18);border:1px solid rgba(68,138,255,.5);flex:none}
+
+/* cierre */
+.solved{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:26px}
+.sv{padding:18px 19px;border-radius:12px;background:var(--glass);border:1px solid var(--edge);border-top:2px solid var(--sc,var(--blue))}
+.sv b{display:block;font-family:var(--fm);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--sc,var(--blue));margin-bottom:8px}
+.sv p{font-size:14px;color:var(--txt-2);line-height:1.5}
+.stackrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px}
+.stackrow span{font-family:var(--fm);font-size:11.5px;padding:6px 11px;border:1px solid var(--edge);border-radius:7px;background:var(--glass);color:var(--txt-2)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-family:var(--fm);font-size:10.5px;letter-spacing:.08em;color:var(--txt-3);text-transform:uppercase}
+.disc{margin-top:26px;font-family:var(--fm);font-size:11px;color:var(--txt-3);line-height:1.6;max-width:640px}
+@media (max-width:760px){ .adm{grid-template-columns:1fr} .nav{display:none} .kpis{grid-template-columns:repeat(2,1fr)} .mon-grid{grid-template-columns:1fr !important} }
+
+/* Reset minimo: en el artifact lo ponia el contenedor; sirviendolo solo va aca. */
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Sistema a medida · Argity</div>
+  <h1>Maflex<br><em>Logística</em></h1>
+  <p class="sub">Un panel donde se arman los recorridos. Una app que los ejecuta en la calle. La misma base de datos, en vivo, de los dos lados.</p>
+  <div class="meta">
+    <span>Flutter</span><span>PostgreSQL</span><span>Supabase autoalojado</span>
+    <span>11 tablas</span><span>20.455 líneas</span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><h2>Sistema de administración</h2><span class="eyebrow">Escritorio y web</span></div>
+
+  <div class="scroll">
+    <div class="frame" style="min-width:820px">
+      <div class="chrome"><i></i><i></i><i></i><span>MAFLEX ADMIN — MONITOREO DE RECORRIDO</span></div>
+      <div class="adm">
+        <nav class="nav">
+          <div class="g">Catálogo</div>
+          <a href="#" onclick="return false"><span class="d"></span>Artículos</a>
+          <a href="#" onclick="return false"><span class="d"></span>Categorías</a>
+          <div class="g">Operación</div>
+          <a href="#" onclick="return false"><span class="d"></span>Clientes</a>
+          <a href="#" onclick="return false"><span class="d"></span>Pedidos</a>
+          <a class="on" href="#" onclick="return false"><span class="d"></span>Recorridos</a>
+          <a href="#" onclick="return false"><span class="d"></span>Repartidores</a>
+          <div class="g">Sistema</div>
+          <a href="#" onclick="return false"><span class="d"></span>Configuración</a>
+        </nav>
+        <div class="pane">
+          <div class="row-top">
+            <div>
+              <div class="ptitle">Monitoreo de Recorrido</div>
+              <div class="psub">#A1B2 · Martín Ríos · 4 de 6 pedido(s) entregado(s) · 18,4 km</div>
+            </div>
+            <div class="btns">
+              <span class="btn ghost">Editar paradas</span>
+              <span class="btn">Chat</span>
+              <span class="btn solid">Actualizar</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 300px;gap:16px" class="mon-grid">
+            <div class="list">
+              <div class="item done"><span class="n">1</span><span><span class="t">Panadería del Centro</span><span class="s">Av. Mitre 1240 · 3 artículo(s) · Entregado 09:42</span></span><span class="pill p-final">Entregado</span></div>
+              <div class="item done"><span class="n">2</span><span><span class="t">Distribuidora Norte</span><span class="s">Sarmiento 88 · 12 artículo(s) · Entregado 10:15</span></span><span class="pill p-final">Entregado</span></div>
+              <div class="item done"><span class="n">3</span><span><span class="t">Almacén San Juan</span><span class="s">San Juan 3021 · parada cancelada</span></span><span class="pill p-cancel">Cancelado</span></div>
+              <div class="item done"><span class="n">4</span><span><span class="t">Kiosco La Esquina</span><span class="s">Rivadavia 507 · 2 artículo(s) · Entregado 11:03</span></span><span class="pill p-final">Entregado</span></div>
+              <div class="item hi"><span class="n">5</span><span><span class="t">Mercado Belgrano</span><span class="s">Belgrano 1902 · 8 artículo(s) · 3,8 km · 11 min</span></span><span class="pill p-curso">En camino</span></div>
+              <div class="item"><span class="n">6</span><span><span class="t">Fiambrería Roma</span><span class="s">Roma 44 · 5 artículo(s)</span></span><span class="pill p-listo">Pendiente</span></div>
+            </div>
+            <div class="map">
+              <div class="hd"><span>MAPA EN VIVO</span><span class="live">● hace 6 s</span></div>
+              <svg viewBox="0 0 300 240" role="img" aria-label="Mapa en vivo con la posición del repartidor, la ruta recorrida y la próxima parada">
+                <rect width="300" height="240" fill="#0c1520"/>
+                <g stroke="rgba(255,255,255,.05)" stroke-width="1"><path d="M0 52H300M0 116H300M0 180H300M70 0V240M156 0V240M232 0V240"/></g>
+                <g stroke="rgba(255,255,255,.075)" stroke-width="7"><path d="M0 116H300M156 0V240"/></g>
+                <path d="M44 200 L44 116 L156 116 L156 66 L232 66" fill="none" stroke="#E040FB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M232 66 L232 28 L276 28" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
+                <circle cx="232" cy="66" r="7.5" fill="#0c1520" stroke="#E040FB" stroke-width="3"/>
+                <circle cx="276" cy="28" r="5" fill="#0c1520" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>
+                <circle cx="156" cy="116" r="4.5" fill="#69F0AE" opacity=".55"/>
+                <circle cx="44" cy="116" r="4.5" fill="#69F0AE" opacity=".55"/>
+                <circle class="ping" cx="44" cy="200" r="4" fill="#69F0AE"/>
+                <circle cx="44" cy="200" r="7" fill="#69F0AE" stroke="#0c1520" stroke-width="2.5"/>
+                <path d="M44 191 l5 9 -5 -2.8 -5 2.8 z" fill="#0c1520"/>
+              </svg>
+              <div class="ft">
+                <div><b>3,8 km</b><span>A la parada</span></div>
+                <div><b>11 min</b><span>ETA</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>Monitoreo.</b> Paradas en orden, cuál está entregada y a cuál va yendo. El mapa sigue al repartidor hasta que lo movés a mano.</p>
+
+  <div class="shots">
+
+    <div class="shot">
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span>TABLERO</span></div>
+        <div class="pane">
+          <div class="alert">
+            <span class="ic">!</span>
+            <div><b>¡Atención! Tienes pedidos retrasados</b><p>Hay 3 pedido(s) "Listo para repartir" desde hace más de 48 horas sin asignar a un recorrido.</p></div>
+            <span class="lnk">VER PEDIDOS</span>
+          </div>
+          <div class="ptitle" style="font-size:13px;margin-bottom:11px">Métricas Generales</div>
+          <div class="kpis">
+            <div class="kpi"><b style="color:#448AFF">2</b><span>En curso</span></div>
+            <div class="kpi"><b style="color:#4DB6AC">37</b><span>Completados</span></div>
+            <div class="kpi"><b style="color:#FFAB40">4</b><span>Armando</span></div>
+            <div class="kpi"><b style="color:#FF5252">3</b><span>Alertas</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Tablero.</b> Avisa solo cuando un pedido lleva 48 h listo y sin recorrido.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span>PEDIDOS</span></div>
+        <div class="pane">
+          <div class="row-top" style="margin-bottom:12px">
+            <div><div class="ptitle" style="font-size:14px">Gestión de Pedidos</div></div>
+            <span class="btn solid">+ Nuevo Pedido</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px"><span class="search">Buscar por cliente...</span><span class="btn ghost">Filtros</span></div>
+          <div class="list">
+            <div class="item"><span class="n">·</span><span><span class="t">Mercado Belgrano</span><span class="s">8 artículos · 12/03</span></span><span class="pill p-listo">Listo para repartir</span></div>
+            <div class="item"><span class="n">·</span><span><span class="t">Panadería del Centro</span><span class="s">3 artículos · 12/03</span></span><span class="pill p-final">Completado</span></div>
+            <div class="item"><span class="n">·</span><span><span class="t">Ferretería Sur</span><span class="s">21 artículos · 13/03</span></span><span class="pill p-armando">En preparación</span></div>
+          </div>
+          <div class="acts" style="margin-top:11px;justify-content:flex-end"><b>Editar</b><b>Dividir</b><b>Eliminar</b></div>
+        </div>
+      </div>
+      <p class="cap"><b>Pedidos.</b> Un pedido grande se <b>divide</b> en dos entregas sin volver a cargarlo.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span>NUEVO RECORRIDO</span></div>
+        <div class="pane">
+          <div class="row-top" style="margin-bottom:12px">
+            <div><div class="ptitle" style="font-size:14px">Nuevo Recorrido</div><div class="psub">4 pedido(s) asignado(s)</div></div>
+            <div class="btns"><span class="btn">Optimizar</span><span class="btn solid">Guardar</span></div>
+          </div>
+          <div class="list">
+            <div class="item"><span class="n">1.</span><span><span class="t">Panadería del Centro</span><span class="s">Av. Mitre 1240</span></span><span class="grip"><i></i><i></i><i></i></span></div>
+            <div class="item"><span class="n">2.</span><span><span class="t">Distribuidora Norte</span><span class="s">Sarmiento 88</span></span><span class="grip"><i></i><i></i><i></i></span></div>
+            <div class="item"><span class="n">3.</span><span><span class="t">Mercado Belgrano</span><span class="s">Belgrano 1902</span></span><span class="grip"><i></i><i></i><i></i></span></div>
+            <div class="item"><span class="n">4.</span><span><span class="t">Fiambrería Roma</span><span class="s">Roma 44</span></span><span class="grip"><i></i><i></i><i></i></span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+            <div class="kpi"><b style="font-size:20px">18,4 km</b><span>Distancia</span></div>
+            <div class="kpi"><b style="font-size:20px">$ 9.840,00</b><span>Costo estimado</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Armado.</b> Se arrastra para ordenar. <b>Optimizar</b> propone el recorrido más corto; la decisión sigue siendo tuya.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span>NUEVO CLIENTE</span></div>
+        <div class="pane">
+          <div class="ptitle" style="font-size:14px;margin-bottom:12px">Nuevo Cliente</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div><div class="psub" style="margin-bottom:4px">Nombre del Cliente</div><div class="search" style="min-width:0">Supermercado Los Andes</div></div>
+              <div><div class="psub" style="margin-bottom:4px">Dirección Física</div><div class="search" style="min-width:0">Av. San Martín 1234</div></div>
+              <div class="glass" style="padding:9px 11px"><div class="psub" style="font-family:var(--fm);font-size:10px">-34,60372 / -58,38159</div></div>
+              <span class="btn solid" style="text-align:center">Guardar</span>
+            </div>
+            <div class="map">
+              <svg viewBox="0 0 160 168" role="img" aria-label="Mapa para ubicar la dirección exacta del cliente">
+                <rect width="160" height="168" fill="#0c1520"/>
+                <g stroke="rgba(255,255,255,.05)"><path d="M0 46H160M0 100H160M52 0V168M112 0V168"/></g>
+                <g stroke="rgba(255,255,255,.08)" stroke-width="6"><path d="M0 100H160"/></g>
+                <path d="M80 62 c-9 0 -16 7 -16 16 c0 12 16 28 16 28 s16 -16 16 -28 c0 -9 -7 -16 -16 -16 z" fill="#448AFF" stroke="#0c1520" stroke-width="2"/>
+                <circle cx="80" cy="78" r="5" fill="#0c1520"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Clientes.</b> La dirección se busca y se corrige clavando el pin. Esa coordenada es la que después mide la entrega.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span>REPARTIDORES</span></div>
+        <div class="pane">
+          <div class="row-top" style="margin-bottom:12px">
+            <div><div class="ptitle" style="font-size:14px">Gestión de Repartidores</div><div class="psub">3 disponibles · 1 no disponible</div></div>
+            <span class="btn solid">+ Nuevo</span>
+          </div>
+          <div class="list">
+            <div class="item"><span class="n">·</span><span><span class="t">Martín Ríos</span><span class="s">martin&#64;maflex.test</span></span><span class="pill p-final">Disponible</span></div>
+            <div class="item"><span class="n">·</span><span><span class="t">Lucía Ferrer</span><span class="s">lucia&#64;maflex.test</span></span><span class="pill p-final">Disponible</span></div>
+            <div class="item"><span class="n">·</span><span><span class="t">Diego Sosa</span><span class="s">diego&#64;maflex.test</span></span><span class="pill p-cancel">No disponible</span></div>
+          </div>
+          <div class="acts" style="margin-top:11px;justify-content:flex-end"><b>Marcar como no disponible</b><b>Editar</b></div>
+        </div>
+      </div>
+      <p class="cap"><b>Repartidores.</b> Marcarlo <b>no disponible</b> lo saca de la app en el acto, no cuando se le venza la sesión.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span>CHAT DE INCIDENCIAS</span></div>
+        <div class="pane" style="display:flex;flex-direction:column;gap:9px;min-height:262px">
+          <div class="ptitle" style="font-size:14px">Chat de Incidencias</div>
+          <div class="psub" style="margin-bottom:4px">Recorrido #A1B2 · Martín Ríos</div>
+          <div class="msg them">El portón de Belgrano 1902 está cerrado, no atiende nadie.<span class="w">MARTÍN · 11:24</span></div>
+          <div class="msg me">Dejá esa y seguí con Roma 44, ya los llamo.<span class="w">TÚ · 11:25</span></div>
+          <div class="msg them" style="min-width:170px">
+            <span class="audio"><span class="pl">▶</span>
+              <span class="wave"><i style="height:5px"></i><i style="height:10px"></i><i style="height:15px"></i><i style="height:8px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:11px"></i><i style="height:16px"></i><i style="height:7px"></i><i style="height:12px"></i><i style="height:5px"></i><i style="height:9px"></i></span>
+              <span class="mono" style="font-size:9px;color:var(--txt-3)">0:14</span></span>
+            <span class="w">MARTÍN · 11:26</span>
+          </div>
+          <div class="inp">Escribe un mensaje...<span class="mic"></span></div>
+        </div>
+      </div>
+      <p class="cap"><b>Incidencias.</b> Texto y mensajes de voz, atados al recorrido. Queda el historial de qué pasó y cuándo.</p>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>App del repartidor</h2><span class="eyebrow">Android · en la calle</span></div>
+
+  <div class="phones">
+
+    <div class="phone">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><b>Recorridos de hoy</b><span>3 PROGRAMADOS</span></div>
+        <div class="ph-b">
+          <div class="c">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">#A1B2</span><span class="pill p-listo">Listo para repartir</span></div>
+            <div class="bg">6 paradas · 18,4 km</div>
+            <div class="sm">Panadería del Centro, Distribuidora Norte, Mercado Belgrano + 3 más</div>
+          </div>
+          <div class="c">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">#C7D9</span><span class="pill p-listo">Listo para repartir</span></div>
+            <div class="bg">4 paradas · 9,1 km</div>
+            <div class="sm">Ferretería Sur, Kiosco La Esquina + 2 más</div>
+          </div>
+          <div class="c" style="opacity:.55">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">#E3F1</span><span class="pill p-armando">Armando</span></div>
+            <div class="bg">2 paradas · 5,6 km</div>
+          </div>
+        </div>
+        <div class="ph-tabs"><div class="on">Recorrido</div><div>En Curso</div><div>Completados</div></div>
+      </div></div>
+      <p class="cap"><b>01</b> · Lo que hay para tomar hoy.</p>
+    </div>
+
+    <div class="phone">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><b>Recorrido #A1B2</b><span>6 PARADAS</span></div>
+        <div class="ph-b">
+          <div class="c" style="padding:9px 11px"><div style="display:flex;gap:9px;align-items:center"><span class="mono" style="font-size:10px;color:var(--txt-3)">1</span><span><span class="bg" style="font-size:12px;margin:0">Panadería del Centro</span><span class="sm">Av. Mitre 1240 · 3 productos</span></span></div></div>
+          <div class="c" style="padding:9px 11px"><div style="display:flex;gap:9px;align-items:center"><span class="mono" style="font-size:10px;color:var(--txt-3)">2</span><span><span class="bg" style="font-size:12px;margin:0">Distribuidora Norte</span><span class="sm">Sarmiento 88 · 12 productos</span></span></div></div>
+          <div class="c" style="padding:9px 11px"><div style="display:flex;gap:9px;align-items:center"><span class="mono" style="font-size:10px;color:var(--txt-3)">3</span><span><span class="bg" style="font-size:12px;margin:0">Kiosco La Esquina</span><span class="sm">Rivadavia 507 · 2 productos</span></span></div></div>
+          <div class="c" style="padding:9px 11px"><div style="display:flex;gap:9px;align-items:center"><span class="mono" style="font-size:10px;color:var(--txt-3)">4</span><span><span class="bg" style="font-size:12px;margin:0">Mercado Belgrano</span><span class="sm">Belgrano 1902 · 8 productos</span></span></div></div>
+          <div class="tap" style="margin-top:auto">INICIAR RECORRIDO</div>
+        </div>
+        <div class="ph-tabs"><div class="on">Recorrido</div><div>En Curso</div><div>Completados</div></div>
+      </div></div>
+      <p class="cap"><b>02</b> · El orden lo fija el admin. La app no lo reordena.</p>
+    </div>
+
+    <div class="phone">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><b>En curso</b><span>#A1B2</span></div>
+        <div class="ph-b">
+          <div class="c" style="padding:10px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">4/6 entregados</span><span class="pill p-curso">En curso</span></div>
+            <div class="bar"><i style="width:66%"></i></div>
+          </div>
+          <div class="c" style="border-color:rgba(224,64,251,.5);background:rgba(224,64,251,.08)">
+            <span class="lb" style="color:#E040FB">Parada 5 de 6</span>
+            <div class="bg">Mercado Belgrano</div>
+            <div class="sm">Belgrano 1902 · 8 productos<br>3,8 km · 11 min</div>
+            <div class="tap ok">MARCAR ENTREGADO</div>
+            <div class="tap g">VER PEDIDO</div>
+          </div>
+          <div class="c" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px">
+            <span style="font-size:10.5px;color:var(--txt-2)">Chat</span><span class="pill p-listo">2</span>
+          </div>
+          <div class="tap g" style="margin-top:auto">FINALIZAR RECORRIDO</div>
+        </div>
+        <div class="ph-tabs"><div>Recorrido</div><div class="on">En Curso</div><div>Completados</div></div>
+      </div></div>
+      <p class="cap"><b>03</b> · Entregar solo funciona a menos de 500 m del cliente.</p>
+    </div>
+
+    <div class="phone">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><b>Mapa</b><span>PARADA 5 DE 6</span></div>
+        <div class="ph-b" style="padding:0;gap:0">
+          <svg viewBox="0 0 240 300" style="width:100%;height:auto;display:block" role="img" aria-label="Mapa de la app con la ruta hacia la próxima parada">
+            <rect width="240" height="300" fill="#0c1520"/>
+            <g stroke="rgba(255,255,255,.05)"><path d="M0 70H240M0 150H240M0 230H240M62 0V300M150 0V300"/></g>
+            <g stroke="rgba(255,255,255,.08)" stroke-width="8"><path d="M0 150H240M150 0V300"/></g>
+            <path d="M40 244 L40 150 L150 150 L150 82 L206 82" fill="none" stroke="#E040FB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="206" cy="82" r="8" fill="#0c1520" stroke="#E040FB" stroke-width="3.5"/>
+            <text x="206" y="86" text-anchor="middle" font-family="Roboto,sans-serif" font-size="9" font-weight="700" fill="#E040FB">5</text>
+            <circle class="ping" cx="40" cy="244" r="4" fill="#69F0AE"/>
+            <circle cx="40" cy="244" r="7.5" fill="#69F0AE" stroke="#0c1520" stroke-width="3"/>
+            <path d="M40 234 l5.5 10 -5.5 -3 -5.5 3 z" fill="#0c1520"/>
+          </svg>
+          <div style="padding:11px 12px;display:flex;flex-direction:column;gap:8px;flex:1">
+            <div class="c" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px">
+              <span><span class="lb">A la parada</span><span class="bg" style="font-size:13px">3,8 km · 11 min</span></span>
+              <span class="pill p-final">GPS ●</span>
+            </div>
+            <div class="tap g">ABRIR EN NAVEGACIÓN</div>
+          </div>
+        </div>
+        <div class="ph-tabs"><div>Recorrido</div><div class="on">En Curso</div><div>Completados</div></div>
+      </div></div>
+      <p class="cap"><b>04</b> · Publica posición y rumbo real; el panel lo ve moverse.</p>
+    </div>
+
+    <div class="phone">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><b>Chat de Incidencias</b><span>#A1B2</span></div>
+        <div class="ph-b">
+          <div class="msg them">El portón de Belgrano 1902 está cerrado, no atiende nadie.<span class="w">OTRO · 11:24</span></div>
+          <div class="msg me">Dejá esa y seguí con Roma 44, ya los llamo.<span class="w">TÚ · 11:25</span></div>
+          <div class="msg me" style="min-width:150px">
+            <span class="audio"><span class="pl">▶</span>
+              <span class="wave"><i style="height:5px"></i><i style="height:11px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:10px"></i><i style="height:15px"></i><i style="height:7px"></i></span>
+              <span class="mono" style="font-size:9px;color:var(--txt-3)">0:09</span></span>
+            <span class="w">TÚ · 11:26</span>
+          </div>
+          <div class="inp">Escribe un mensaje...<span class="mic"></span></div>
+        </div>
+        <div class="ph-tabs"><div>Recorrido</div><div class="on">En Curso</div><div>Completados</div></div>
+      </div></div>
+      <p class="cap"><b>05</b> · Con la app cerrada, llega como notificación del sistema.</p>
+    </div>
+
+    <div class="phone">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><b>Historial</b><span>FINALIZADOS</span></div>
+        <div class="ph-b">
+          <div class="c">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">#9F4C · 11/03</span><span class="pill p-final">Finalizado</span></div>
+            <div class="bg">5 paradas · 14,2 km</div>
+            <div class="sm">Ferretería Sur, Kiosco La Esquina, Panadería del Centro + 2 más</div>
+          </div>
+          <div class="c">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">#7B21 · 10/03</span><span class="pill p-final">Finalizado</span></div>
+            <div class="bg">7 paradas · 22,8 km</div>
+            <div class="sm">Distribuidora Norte, Mercado Belgrano + 5 más</div>
+          </div>
+          <div class="c" style="opacity:.7">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">#5A08 · 09/03</span><span class="pill p-final">Finalizado</span></div>
+            <div class="bg">3 paradas · 6,4 km</div>
+          </div>
+        </div>
+        <div class="ph-tabs"><div>Recorrido</div><div>En Curso</div><div class="on">Completados</div></div>
+      </div></div>
+      <p class="cap"><b>06</b> · Lo entregado queda, con su chat y sus horarios.</p>
+    </div>
+
+  </div>
+  <p class="cap" style="margin-top:2px">↔ Deslizá para ver las seis pantallas</p>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Qué resolvió</h2><span class="eyebrow">Lo esencial</span></div>
+  <div class="solved">
+    <div class="sv" style="--sc:var(--e-curso)">
+      <b>Los dos lados, iguales</b>
+      <p>El admin publicaba un recorrido y el teléfono no se enteraba hasta reiniciar la app. Ahora el cambio viaja al instante — y si el canal en vivo se cae, un sondeo lo cubre sin que nadie note nada.</p>
+    </div>
+    <div class="sv" style="--sc:var(--e-final)">
+      <b>Entregas verificables</b>
+      <p>Marcar entregado exige estar a menos de 500 m del cliente. La ubicación sale del pin que el admin puso en el mapa, no de un texto escrito a mano.</p>
+    </div>
+    <div class="sv" style="--sc:var(--e-cancel)">
+      <b>Cortar el acceso de verdad</b>
+      <p>Dar de baja a un repartidor no esperaba a que venciera su sesión: la base borra sus sesiones abiertas y la app se cierra sola, en el momento.</p>
+    </div>
+    <div class="sv" style="--sc:var(--e-armando)">
+      <b>Nada se pierde</b>
+      <p>Eliminar un cliente no borra su historial de ventas: sale del listado, pero los pedidos y recorridos viejos conservan su nombre, dirección y coordenadas.</p>
+    </div>
+  </div>
+
+  <div class="stackrow">
+    <span>Flutter</span><span>Dart</span><span>Cubit / Bloc</span><span>PostgreSQL</span><span>Supabase autoalojado</span>
+    <span>Row Level Security</span><span>Realtime</span><span>OpenStreetMap</span><span>OSRM</span><span>GPS en segundo plano</span>
+  </div>
+
+  <p class="disc">Desarrollo exclusivo a medida. Las pantallas son representaciones esquemáticas con datos inventados: no hay clientes, direcciones ni infraestructura reales en esta página.</p>
+
+  <footer>
+    <span>Argity · Código que impacta</span>
+    <span>maflex_admin + maflex_client</span>
+  </footer>
+</section>
+
+</div>
+<a class="volver" href="/#portfolio">&larr; Volver al portfolio</a>
+<style>
+.volver{position:fixed;left:16px;bottom:16px;z-index:50;display:inline-block;
+  padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:500;text-decoration:none;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  background:var(--volver-bg,rgba(20,20,20,.82));color:var(--volver-fg,#fff);
+  border:1px solid var(--volver-bd,rgba(255,255,255,.18));
+  box-shadow:0 6px 20px -8px rgba(0,0,0,.5);transition:transform .2s}
+.volver:hover{transform:translateY(-2px)}
+@media print{.volver{display:none}}
+</style>
+</body>
+</html>

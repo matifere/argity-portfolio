@@ -47,10 +47,17 @@
             <div class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-white/80">PostgreSQL</div>
           </div>
 
-          <a href="https://argity.com/turnos" target="_blank" class="mt-auto inline-flex items-center justify-between w-full p-6 rounded-2xl bg-white text-black font-display font-bold text-xl hover:bg-gray-200 transition-colors">
+          <a href="/casos/argity-turnos.html" class="mt-auto inline-flex items-center justify-between w-full p-6 rounded-2xl bg-white text-black font-display font-bold text-xl hover:bg-gray-200 transition-colors">
             Ver Caso de Estudio
             <span class="material-symbols-outlined text-[28px] -rotate-45 group-hover:rotate-0 transition-transform duration-500">arrow_forward</span>
           </a>
+
+          <!-- Accesos directos al producto en produccion -->
+          <div class="flex flex-wrap gap-x-6 gap-y-2 mt-5 text-sm font-mono">
+            <a href="https://turnos.argity.com" target="_blank" rel="noopener" class="text-white/60 hover:text-primary transition-colors">turnos.argity.com</a>
+            <a href="https://admins.argity.com" target="_blank" rel="noopener" class="text-white/60 hover:text-primary transition-colors">admins.argity.com</a>
+            <a href="https://argity.com/turnos" target="_blank" rel="noopener" class="text-white/60 hover:text-primary transition-colors">argity.com/turnos</a>
+          </div>
         </div>
       </div>
     </div>
@@ -84,19 +91,23 @@
             <div class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-white/80">PostgreSQL</div>
           </div>
 
-          <button (click)="showMaflexNotice($event)" class="mt-auto inline-flex items-center justify-between w-full p-6 rounded-2xl bg-white/10 border border-white/20 text-white font-display font-bold text-xl hover:bg-white/20 transition-colors text-left">
-            Solicitar Demostración
-            <span class="material-symbols-outlined text-[28px] text-emerald-400 group-hover:translate-x-2 transition-transform duration-500">lock</span>
-          </button>
+          <!-- Enlace estirado: el ::after cubre la tarjeta entera (z-20 para quedar
+               sobre el logo, que tiene z-10), asi se puede apretar en cualquier parte. -->
+          <a href="/casos/maflex.html"
+             class="mt-auto inline-flex items-center justify-between w-full p-6 rounded-2xl bg-white/10 border border-white/20 text-white font-display font-bold text-xl hover:bg-white/20 transition-colors text-left after:content-[''] after:absolute after:inset-0 after:z-20 after:rounded-[40px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+            Ver el sistema por dentro
+            <span class="material-symbols-outlined text-[28px] text-emerald-400 group-hover:translate-x-2 transition-transform duration-500">arrow_forward</span>
+          </a>
         </div>
       </div>
     </div>
 
     <!-- Grid for smaller projects -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+    <div class="grid grid-cols-1 gap-8 mt-12">
       
       <!-- TaskTamer -->
-      <div appScrollAnimation class="reveal-up delay-100 group relative rounded-[32px] overflow-hidden bg-white/5 border border-white/10 p-10 min-h-[400px] flex flex-col hover:border-blue-500/50 transition-colors">
+      <a appScrollAnimation href="/casos/tasktamer.html"
+         class="reveal-up delay-100 group relative rounded-[32px] overflow-hidden bg-white/5 border border-white/10 p-10 min-h-[400px] flex flex-col hover:border-blue-500/50 transition-colors no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
         <div class="flex justify-between items-start mb-auto">
           <div class="w-14 h-14 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center transition-transform group-hover:scale-110">
             <span class="material-symbols-outlined text-[28px]">task_alt</span>
@@ -111,60 +122,18 @@
           </p>
           <div class="flex gap-2">
             <span class="text-xs font-mono bg-white/10 text-white/70 px-2 py-1 rounded">Flutter</span>
-            <span class="text-xs font-mono bg-white/10 text-white/70 px-2 py-1 rounded">Rust</span>
+            <span class="text-xs font-mono bg-white/10 text-white/70 px-2 py-1 rounded">Supabase</span>
+          </div>
+          <div class="flex items-center gap-2 mt-6 text-blue-400 font-display font-bold">
+            Ver las pantallas
+            <span class="material-symbols-outlined text-[20px] group-hover:translate-x-1 transition-transform duration-500">arrow_forward</span>
           </div>
         </div>
-      </div>
+      </a>
 
-      <!-- Hyprland Dotfiles -->
-      <div appScrollAnimation class="reveal-up delay-200 group relative rounded-[32px] overflow-hidden bg-white/5 border border-white/10 p-10 min-h-[400px] flex flex-col hover:border-purple-500/50 transition-colors">
-        <div class="flex justify-between items-start mb-auto">
-          <div class="w-14 h-14 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center transition-transform group-hover:scale-110">
-            <span class="material-symbols-outlined text-[28px]">terminal</span>
-          </div>
-          <span class="px-3 py-1 bg-white/5 rounded-full text-xs font-mono text-white/50">Open Source</span>
-        </div>
-        
-        <div>
-          <h3 class="font-display text-3xl font-bold text-white mb-4 mt-8">Hyprland Dotfiles</h3>
-          <p class="font-sans text-muted-foreground leading-relaxed">
-            Nuestra configuración de entorno de trabajo extrema. Un setup de Linux hiper-optimizado utilizando el compositor Wayland Hyprland. Altamente estético y diseñado para la máxima productividad.
-          </p>
-        </div>
-      </div>
 
     </div>
 
   </div>
 
-  <!-- Custom Glassmorphic Modal for Maflex -->
-  @if (isModalOpen) {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <!-- Backdrop with blur -->
-      <div class="absolute inset-0 bg-black/60 backdrop-blur-md" (click)="closeModal()"></div>
-      
-      <!-- Modal Content -->
-      <div class="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-[32px] p-8 md:p-12 shadow-[0_0_80px_rgba(16,185,129,0.15)] animate-fade-in-up">
-        
-        <!-- Close Button -->
-        <button (click)="closeModal()" class="absolute top-6 right-6 w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-colors">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
-
-        <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 mb-8 border border-emerald-500/20">
-          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
-        </div>
-        
-        <h3 class="font-display text-3xl font-bold text-white mb-4">Código Confidencial</h3>
-        
-        <p class="font-sans text-lg text-muted-foreground leading-relaxed mb-8">
-          Este proyecto es de uso exclusivo y propietario de <strong class="text-white">Maflex</strong>. No cuenta con acceso público, pero podemos realizar una demostración técnica en vivo durante una reunión para mostrarte su funcionamiento.
-        </p>
-        
-        <a href="mailto:servicios@argity.com" class="inline-flex items-center justify-center w-full py-4 rounded-xl bg-emerald-500 text-black font-display font-bold text-lg hover:bg-emerald-400 transition-colors">
-          Agendar Demostración
-        </a>
-      </div>
-    </div>
-  }
 </section>

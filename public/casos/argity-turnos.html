@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Argity Turnos: la app de alumnos y el panel de estudios del SaaS de gestión para estudios de Pilates.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Argity Turnos — Argity">
+<meta property="og:description" content="Argity Turnos: la app de alumnos y el panel de estudios del SaaS de gestión para estudios de Pilates.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧘</text></svg>">
+<title>Argity Turnos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Monotema claro a proposito: es la paleta real de la app (espresso / arena /
+   ambar). Todo color se pinta explicito para que no dependa del host. */
+:root{
+  --bg:#FAF7F2; --bg-2:#F1EDE6; --paper:#FDFAF5; --sand:#E8E0D2; --sand-2:#EDE8DF;
+  --espresso:#1A1814; --clay:#5B4730; --sage:#A08F7D;
+  --amber:#F5A623; --amber-d:#E8960C; --amber-t:#A35D00; --amber-bg:#FDF1DC;
+  --ink:#1A1814; --ink-2:#5B4730; --ink-3:#A08F7D;
+  --ok:#28CA41; --warn:#FFBD2E; --err:#FF5F57;
+  --fd:"Cormorant Garamond",Georgia,serif;
+  --fb:"DM Sans","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6;font-weight:400;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:0 26px 96px}
+h1,h2,h3{margin:0;font-family:var(--fd);font-weight:300;letter-spacing:.005em;text-wrap:balance}
+p{margin:0}
+a{color:var(--clay)}
+.lbl{font-family:var(--fb);font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+
+/* hero */
+.hero{padding:84px 0 48px;border-bottom:1px solid var(--sand)}
+.hero h1{font-size:clamp(48px,8vw,92px);line-height:1;margin-top:18px}
+.hero h1 em{font-style:italic;color:var(--amber-t)}
+.hero .sub{font-family:var(--fd);font-size:clamp(20px,2.4vw,26px);font-weight:300;font-style:italic;color:var(--ink-2);max-width:600px;margin-top:20px;line-height:1.4}
+.hero .plain{font-size:16px;color:var(--ink-2);max-width:580px;margin-top:20px}
+.facts{display:flex;flex-wrap:wrap;margin-top:38px;border-top:1px solid var(--sand)}
+.fact{flex:1 1 150px;padding:16px 20px 14px;border-right:1px solid var(--sand-2)}
+.fact:last-child{border-right:0}
+.fact b{display:block;font-family:var(--fd);font-size:29px;font-weight:400;line-height:1.15;font-variant-numeric:tabular-nums}
+.fact span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+
+/* accesos */
+.access{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:14px;margin-top:30px}
+.ac{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--sand);border-top:3px solid var(--amber);border-radius:3px;padding:17px 20px 19px;transition:border-color .25s,transform .25s}
+.ac:hover{border-color:var(--amber);transform:translateY(-2px)}
+.ac .who{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-t);font-weight:600}
+.ac .url{font-family:var(--fd);font-size:21px;font-weight:400;color:var(--ink);margin-top:7px;word-break:break-word}
+.ac .what{font-size:13px;color:var(--ink-2);margin-top:5px;line-height:1.45}
+.ac.store{cursor:default}
+.ac.store:hover{transform:none;border-color:var(--sand)}
+.ac .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--ink-3);margin-top:7px}
+
+/* secciones */
+section{padding:66px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:26px;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--amber) 0,var(--amber) 90px,var(--sand) 90px,var(--sand)) 1}
+.sec-head h2{font-size:clamp(27px,3.6vw,38px)}
+.sec-head .lbl{margin-left:auto}
+.col{max-width:640px;color:var(--ink-2)}
+.col p+p{margin-top:15px}
+.col strong{color:var(--ink);font-weight:500}
+
+/* telefonos */
+.phones{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x proximity}
+.pw{flex:0 0 252px;scroll-snap-align:start}
+.pw .body{background:var(--paper);border:1px solid var(--sand);border-radius:26px;padding:8px;box-shadow:0 1px 2px rgba(26,24,20,.05),0 20px 44px -26px rgba(26,24,20,.4)}
+.pw .scr{background:var(--bg);border:1px solid var(--sand-2);border-radius:19px;overflow:hidden;display:flex;flex-direction:column;height:474px}
+.ph-hd{padding:15px 15px 11px;flex:none}
+.ph-hd .k{font-family:var(--fd);font-size:19px;font-weight:300;font-style:italic;color:var(--ink)}
+.ph-hd .s{font-size:10px;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.ph-b{padding:0 13px 12px;display:flex;flex-direction:column;gap:9px;flex:1;overflow:hidden}
+.k-card{background:var(--paper);border:1px solid var(--sand);border-radius:4px;padding:12px 13px}
+.k-card .t{font-family:var(--fd);font-size:16px;font-weight:400}
+.k-card .m{font-size:10.5px;color:var(--ink-2);margin-top:4px;line-height:1.45}
+.k-card .lbl{font-size:9px;margin-bottom:5px}
+.k-btn{text-align:center;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:11px;border-radius:3px;background:var(--espresso);color:var(--paper)}
+.k-btn.amber{background:var(--amber);color:var(--espresso)}
+.k-btn.gh{background:transparent;color:var(--ink-2);border:1px solid var(--sand)}
+.k-btn.sm{padding:8px;font-size:10px}
+.pill{display:inline-block;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:2px;border:1px solid currentColor}
+.p-ok{color:#1F8A3B} .p-wait{color:var(--amber-t);background:var(--amber-bg);border-color:var(--amber-t)} .p-full{color:#C2453E} .p-free{color:var(--clay)}
+.slots{display:flex;flex-direction:column;gap:6px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:var(--paper);border:1px solid var(--sand);border-radius:4px}
+.slot .h{font-family:var(--fd);font-size:15px;font-weight:400;font-variant-numeric:tabular-nums}
+.slot .c{font-size:9.5px;color:var(--ink-3)}
+.slot.sel{border-color:var(--amber);background:#FEF7EA}
+.days{display:flex;gap:5px;margin-bottom:2px}
+.day{flex:1;text-align:center;padding:7px 2px;border-radius:3px;border:1px solid var(--sand);background:var(--paper)}
+.day b{display:block;font-family:var(--fd);font-size:15px;font-weight:400;line-height:1.1}
+.day span{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.day.on{background:var(--espresso);border-color:var(--espresso)}
+.day.on b,.day.on span{color:var(--paper)}
+.ph-nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--sand);background:var(--paper);flex:none}
+.ph-nav div{padding:10px 2px 9px;text-align:center;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.ph-nav div.on{color:var(--espresso);font-weight:500;box-shadow:inset 0 2.5px 0 var(--amber)}
+.cap{font-size:12.5px;color:var(--ink-2);margin-top:11px;line-height:1.45}
+.cap b{color:var(--ink);font-weight:500}
+
+/* escritorio admin */
+.scroll{overflow-x:auto;padding-bottom:4px;margin-top:26px}
+.desk{min-width:840px;background:var(--paper);border:1px solid var(--sand);border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(26,24,20,.05),0 24px 54px -34px rgba(26,24,20,.45)}
+.desk-bar{display:flex;align-items:center;gap:7px;padding:10px 15px;background:var(--bg-2);border-bottom:1px solid var(--sand)}
+.desk-bar i{width:9px;height:9px;border-radius:50%;display:block}
+.desk-bar .r{background:#FF5F57}.desk-bar .y{background:#FFBD2E}.desk-bar .g{background:#28CA41}
+.desk-bar span{margin-left:12px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.desk-body{display:grid;grid-template-columns:178px 1fr}
+.side{border-right:1px solid var(--sand);padding:16px 0;background:var(--bg-2)}
+.side .brand{font-family:var(--fd);font-size:20px;font-style:italic;padding:0 17px 14px;color:var(--clay)}
+.side a{display:block;padding:8px 17px;font-size:12.5px;color:var(--ink-2);text-decoration:none;border-left:2px solid transparent}
+.side a.on{color:var(--ink);font-weight:500;border-left-color:var(--amber);border-left-width:3px;background:var(--paper)}
+.side .g{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:12px 17px 5px}
+.main{padding:20px 22px 24px}
+.greet{font-family:var(--fd);font-size:25px;font-weight:300}
+.greet-s{font-size:12px;color:var(--ink-3);margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}
+.kpi{background:var(--bg);border:1px solid var(--sand);border-radius:4px;padding:13px 14px}
+.kpi b{display:block;font-family:var(--fd);font-size:27px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--amber-t)}
+.kpi span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.two{display:grid;grid-template-columns:1fr 264px;gap:18px}
+.blk{background:var(--bg);border:1px solid var(--sand);border-radius:4px;padding:14px 15px}
+.blk h4{font-family:var(--fd);font-size:17px;font-weight:400;margin:0 0 10px}
+.grid-h{display:grid;grid-template-columns:52px repeat(5,1fr);gap:5px;font-size:9.5px}
+.grid-h .hd{text-align:center;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-bottom:3px}
+.grid-h .hr{color:var(--ink-3);font-variant-numeric:tabular-nums;padding-top:6px;text-align:right;padding-right:5px}
+.cell{border:1px solid var(--sand);border-radius:3px;padding:6px 4px;text-align:center;background:var(--paper);min-height:34px}
+.cell b{display:block;font-size:10px;font-weight:500;color:var(--ink)}
+.cell span{font-size:8.5px;color:var(--ink-3)}
+.cell.full{background:#FDEEEC;border-color:#F2C9C5}
+.cell.ok{background:#F0F7F1;border-color:#CBE3CF}
+.cell.empty{background:transparent;border-style:dashed;opacity:.5}
+.rowlist{display:flex;flex-direction:column;gap:7px}
+.rw{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--paper);border:1px solid var(--sand);border-radius:3px}
+.rw .av{width:26px;height:26px;border-radius:50%;background:var(--sand);color:var(--clay);display:grid;place-items:center;font-family:var(--fd);font-size:12px;flex:none}
+.rw .nm{font-size:11.5px;flex:1;min-width:0}
+.rw .nm em{display:block;font-style:normal;font-size:9.5px;color:var(--ink-3);margin-top:1px}
+
+/* capturas chicas */
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:22px;margin-top:24px}
+.shot .desk{min-width:0}
+.shot .main{padding:15px 16px 18px}
+
+/* como funciona */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:18px;margin-top:24px}
+.fl{border-top:3px solid var(--amber);padding-top:15px}
+.fl b{display:block;font-family:var(--fd);font-size:19px;font-weight:400;margin-bottom:6px}
+.fl p{font-size:14px;color:var(--ink-2);line-height:1.5}
+.stackrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.stackrow span{font-size:12px;padding:6px 12px;border:1px solid var(--sand);border-radius:2px;background:var(--paper);color:var(--ink-2)}
+.note{margin-top:30px;padding:18px 20px;border-left:2px solid var(--sand);font-size:13.5px;color:var(--ink-3);line-height:1.6;max-width:660px}
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:760px){ .desk-body{grid-template-columns:1fr} .side{display:none} .kpis{grid-template-columns:1fr 1fr} .two{grid-template-columns:1fr} }
+
+/* Reset minimo: en el artifact lo ponia el contenedor; sirviendolo solo va aca. */
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="lbl">SaaS multi-tenant · Argity</div>
+  <h1>Argity <em>Turnos</em></h1>
+  <p class="sub">Dos aplicaciones sobre una misma base: el estudio publica sus clases, el alumno reserva su lugar.</p>
+  <p class="plain">Pensado para estudios de Pilates. Cada estudio es un inquilino con sus propios alumnos, horarios, planes y pagos, aislados del resto por políticas de seguridad en la base de datos.</p>
+  <div class="facts">
+    <div class="fact"><b>2</b><span>Aplicaciones</span></div>
+    <div class="fact"><b>5</b><span>Plataformas</span></div>
+    <div class="fact"><b>181</b><span>Archivos Dart</span></div>
+    <div class="fact"><b>36.133</b><span>Líneas de código</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><h2>Dónde entrar</h2><span class="lbl">En producción</span></div>
+  <div class="access">
+    <a class="ac" href="https://turnos.argity.com" target="_blank" rel="noopener">
+      <div class="who">Alumnos · Web</div>
+      <div class="url">turnos.argity.com</div>
+      <div class="what">Reservar clases, lista de espera, planes y perfil.</div>
+    </a>
+    <a class="ac" href="https://admins.argity.com" target="_blank" rel="noopener">
+      <div class="who">Estudios · Web</div>
+      <div class="url">admins.argity.com</div>
+      <div class="what">Panel del estudio: turnos, alumnos, pagos y rutinas.</div>
+    </a>
+    <a class="ac" href="https://argity.com/turnos" target="_blank" rel="noopener">
+      <div class="who">Producto</div>
+      <div class="url">argity.com/turnos</div>
+      <div class="what">La página del producto, con planes y contacto.</div>
+    </a>
+    <div class="ac store">
+      <div class="who">Alumnos · Móvil</div>
+      <div class="url">App Store · Play Store</div>
+      <div class="what">Buscá <strong>Argity Turnos</strong> para iPhone y Android.</div>
+      <div class="id">com.argity.turnos</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>La app del alumno</h2><span class="lbl">iOS · Android · Web</span></div>
+  <div class="col">
+    <p>Entra con el <strong>código de acceso</strong> que le da su estudio, y a partir de ahí solo ve lo suyo: su plan, sus clases del mes y los horarios que todavía tienen lugar.</p>
+  </div>
+
+  <div class="phones">
+
+    <div class="pw">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><div class="k">Hola, Camila</div><div class="s">Entrenando en Estudio Norte</div></div>
+        <div class="ph-b">
+          <div class="k-card">
+            <div class="lbl">Tu próxima clase</div>
+            <div class="t">Reformer Intermedio</div>
+            <div class="m">Jueves 12 · 09:00 · 55 min</div>
+            <div style="margin-top:9px"><span class="pill p-ok">Confirmada</span></div>
+          </div>
+          <div class="k-card">
+            <div class="lbl">Tu plan</div>
+            <div class="t">Plan 8 clases</div>
+            <div class="m">8 cl/mes · vence en 19 días</div>
+            <div style="height:4px;background:var(--sand);border-radius:2px;margin-top:9px;overflow:hidden"><i style="display:block;height:100%;width:62%;background:var(--amber)"></i></div>
+            <div class="m" style="margin-top:5px">5 clases este mes</div>
+          </div>
+          <div class="k-btn amber">Reservar una clase</div>
+        </div>
+        <div class="ph-nav"><div class="on">Inicio</div><div>Reservar</div><div>Rutina</div><div>Perfil</div></div>
+      </div></div>
+      <p class="cap"><b>Inicio.</b> Lo único que importa: cuándo entrena y cuánto le queda del plan.</p>
+    </div>
+
+    <div class="pw">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><div class="k">Horarios Disponibles</div><div class="s">Marzo 2026 · 5 / 8 usadas</div></div>
+        <div class="ph-b">
+          <div class="days">
+            <div class="day"><b>10</b><span>Mar</span></div>
+            <div class="day"><b>11</b><span>Mié</span></div>
+            <div class="day on"><b>12</b><span>Jue</span></div>
+            <div class="day"><b>13</b><span>Vie</span></div>
+            <div class="day"><b>14</b><span>Sáb</span></div>
+          </div>
+          <div class="slots">
+            <div class="slot"><span><span class="h">08:00</span><span class="c"> · Mat Inicial</span></span><span class="pill p-free">3 lugares</span></div>
+            <div class="slot sel"><span><span class="h">09:00</span><span class="c"> · Reformer Int.</span></span><span class="pill p-free">1 lugar</span></div>
+            <div class="slot"><span><span class="h">10:00</span><span class="c"> · Reformer Av.</span></span><span class="pill p-full">Llena</span></div>
+            <div class="slot"><span><span class="h">18:00</span><span class="c"> · Mat Intermedio</span></span><span class="pill p-free">6 lugares</span></div>
+            <div class="slot"><span><span class="h">19:00</span><span class="c"> · Reformer Int.</span></span><span class="pill p-wait">Lista de espera</span></div>
+          </div>
+          <div class="k-btn" style="margin-top:auto">Reservar 09:00</div>
+          <div class="cap" style="font-size:9.5px;text-align:center;margin:0;color:var(--ink-3)">Te quedan 3 clases en marzo</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Reservar.</b> El cupo se ve antes de tocar nada. Si está llena, queda la lista de espera.</p>
+    </div>
+
+    <div class="pw">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><div class="k">Lista de espera</div><div class="s">Reformer Avanzado · 10:00</div></div>
+        <div class="ph-b">
+          <div class="k-card">
+            <div class="lbl">Tu posición</div>
+            <div class="t" style="font-size:34px">2<span style="font-size:15px;color:var(--ink-3)">º</span></div>
+            <div class="m">Si alguien cancela, el lugar pasa al primero de la fila y te avisamos al toque.</div>
+          </div>
+          <div class="k-card">
+            <div class="lbl">En espera</div>
+            <div class="rowlist" style="gap:6px">
+              <div class="rw" style="padding:6px 8px"><span class="av" style="width:20px;height:20px;font-size:10px">1</span><span class="nm">Lucía M.</span></div>
+              <div class="rw" style="padding:6px 8px;border-color:var(--amber)"><span class="av" style="width:20px;height:20px;font-size:10px">2</span><span class="nm">Vos</span></div>
+              <div class="rw" style="padding:6px 8px"><span class="av" style="width:20px;height:20px;font-size:10px">3</span><span class="nm">Sofía R.</span></div>
+            </div>
+          </div>
+          <div class="k-btn gh" style="margin-top:auto">Salir de la lista</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Lista de espera.</b> Orden de llegada. La promoción es automática al cancelarse un lugar.</p>
+    </div>
+
+    <div class="pw">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><div class="k">Elegí tu plan</div><div class="s">Estudio Norte</div></div>
+        <div class="ph-b">
+          <div class="k-card">
+            <div class="t">Plan 4 clases</div>
+            <div class="m">1 por semana</div>
+            <div style="font-family:var(--fd);font-size:23px;margin-top:6px">$ 28.000<span style="font-size:11px;color:var(--ink-3)"> por mes</span></div>
+          </div>
+          <div class="k-card" style="border-color:var(--amber)">
+            <div style="margin-bottom:6px"><span class="pill p-wait">Más popular</span></div>
+            <div class="t">Plan 8 clases</div>
+            <div class="m">2 por semana</div>
+            <div style="font-family:var(--fd);font-size:23px;margin-top:6px">$ 48.000<span style="font-size:11px;color:var(--ink-3)"> por mes</span></div>
+          </div>
+          <div class="k-btn amber sm">Ir a pagar</div>
+          <div class="k-btn gh sm">O prefiero transferir manualmente</div>
+        </div>
+        <div class="ph-nav"><div>Inicio</div><div>Reservar</div><div>Rutina</div><div class="on">Perfil</div></div>
+      </div></div>
+      <p class="cap"><b>Planes.</b> Pago con Mercado Pago, o transferencia con el alias del estudio.</p>
+    </div>
+
+    <div class="pw">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><div class="k">Tu rutina</div><div class="s">Asignada por tu profe</div></div>
+        <div class="ph-b">
+          <div class="k-card">
+            <div class="lbl">Bloque 1 · Mat</div>
+            <div class="m" style="margin-top:6px">1. El Cien <em style="font-style:normal;color:var(--ink-3)">(The Hundred)</em></div>
+            <div class="m">2. Rodar como pelota <em style="font-style:normal;color:var(--ink-3)">(Rolling Back)</em></div>
+            <div class="m">3. Estiramiento de una pierna</div>
+          </div>
+          <div class="k-card">
+            <div class="lbl">Bloque 2 · Reformer</div>
+            <div class="m" style="margin-top:6px">4. Footwork · punta de pie</div>
+            <div class="m">5. Footwork · talones</div>
+            <div class="m">6. The Frog</div>
+          </div>
+          <div class="k-card" style="background:var(--bg-2)">
+            <div class="m">Catálogo de los 34 ejercicios clásicos de Joseph Pilates, con su nombre en inglés.</div>
+          </div>
+        </div>
+        <div class="ph-nav"><div>Inicio</div><div>Reservar</div><div class="on">Rutina</div><div>Perfil</div></div>
+      </div></div>
+      <p class="cap"><b>Rutina.</b> La que le armó su entrenador desde el panel.</p>
+    </div>
+
+    <div class="pw">
+      <div class="body"><div class="scr">
+        <div class="ph-hd"><div class="k">Notificaciones</div><div class="s">Push y en la app</div></div>
+        <div class="ph-b">
+          <div class="k-card" style="border-color:var(--amber)">
+            <div class="lbl" style="color:var(--amber-t)">Hace 2 min</div>
+            <div class="t" style="font-size:14px">¡Se liberó un lugar!</div>
+            <div class="m">Pasaste de la lista de espera a Reformer Avanzado, jueves 10:00.</div>
+          </div>
+          <div class="k-card">
+            <div class="lbl">Ayer</div>
+            <div class="t" style="font-size:14px">Tu plan vence pronto</div>
+            <div class="m">Quedan 7 días de tu Plan 8 clases.</div>
+          </div>
+          <div class="k-card">
+            <div class="lbl">Lunes</div>
+            <div class="t" style="font-size:14px">🌴 Feriado</div>
+            <div class="m">El estudio no abre el 24. Las clases se reprograman.</div>
+          </div>
+        </div>
+        <div class="ph-nav"><div class="on">Inicio</div><div>Reservar</div><div>Rutina</div><div>Perfil</div></div>
+      </div></div>
+      <p class="cap"><b>Avisos.</b> Reserva hecha, lugar liberado, vencimiento del plan y mensajes del estudio.</p>
+    </div>
+
+  </div>
+  <p class="cap">↔ Deslizá para ver las seis pantallas</p>
+</section>
+
+<section>
+  <div class="sec-head"><h2>El panel del estudio</h2><span class="lbl">Escritorio · Web</span></div>
+  <div class="col">
+    <p>Lo usan los dueños y entrenadores. Desde acá se arma la grilla de la semana, se cargan alumnos y planes, se registran los pagos y se manda un aviso a toda la comunidad.</p>
+  </div>
+
+  <div class="scroll">
+    <div class="desk">
+      <div class="desk-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>admins.argity.com — Panel</span></div>
+      <div class="desk-body">
+        <nav class="side">
+          <div class="brand">Argity</div>
+          <a class="on" href="#" onclick="return false">Panel</a>
+          <a href="#" onclick="return false">Turnos</a>
+          <a href="#" onclick="return false">Alumnos</a>
+          <a href="#" onclick="return false">Entrenadores</a>
+          <a href="#" onclick="return false">Rutinas</a>
+          <div class="g">Dinero</div>
+          <a href="#" onclick="return false">Pagos</a>
+          <a href="#" onclick="return false">Planes</a>
+          <div class="g">Estudio</div>
+          <a href="#" onclick="return false">Notificaciones</a>
+          <a href="#" onclick="return false">Institución</a>
+          <a href="#" onclick="return false">Suscripción</a>
+        </nav>
+        <div class="main">
+          <div class="greet">Buenos días, Estudio Norte</div>
+          <div class="greet-s">Esto es lo que está pasando hoy.</div>
+          <div class="kpis">
+            <div class="kpi"><b>7</b><span>Turnos activos hoy</span></div>
+            <div class="kpi"><b>41 / 56</b><span>Lugares ocupados</span></div>
+            <div class="kpi"><b>$ 1.284.000</b><span>Ingresos del mes</span></div>
+            <div class="kpi"><b>5</b><span>Vencimientos próximos</span></div>
+          </div>
+          <div class="two">
+            <div class="blk">
+              <h4>Grilla de la semana</h4>
+              <div class="grid-h">
+                <span></span>
+                <span class="hd">Lun</span><span class="hd">Mar</span><span class="hd">Mié</span><span class="hd">Jue</span><span class="hd">Vie</span>
+                <span class="hr">08:00</span>
+                <span class="cell ok"><b>Mat</b><span>5/8</span></span>
+                <span class="cell empty"></span>
+                <span class="cell ok"><b>Mat</b><span>6/8</span></span>
+                <span class="cell empty"></span>
+                <span class="cell ok"><b>Mat</b><span>4/8</span></span>
+                <span class="hr">09:00</span>
+                <span class="cell full"><b>Reformer</b><span>8/8</span></span>
+                <span class="cell ok"><b>Reformer</b><span>6/8</span></span>
+                <span class="cell full"><b>Reformer</b><span>8/8</span></span>
+                <span class="cell ok"><b>Reformer</b><span>7/8</span></span>
+                <span class="cell ok"><b>Reformer</b><span>5/8</span></span>
+                <span class="hr">18:00</span>
+                <span class="cell ok"><b>Mat</b><span>7/10</span></span>
+                <span class="cell ok"><b>Mat</b><span>9/10</span></span>
+                <span class="cell empty"></span>
+                <span class="cell full"><b>Mat</b><span>10/10</span></span>
+                <span class="cell empty"></span>
+              </div>
+            </div>
+            <div class="blk">
+              <h4>Código del estudio</h4>
+              <div style="text-align:center;padding:12px 0 8px">
+                <div style="font-family:var(--fd);font-size:31px;letter-spacing:.14em;color:var(--clay)">NORTE24</div>
+                <div style="font-size:10px;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase;margin-top:4px">Para que se sumen tus alumnos</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
+                <span class="k-btn gh sm">Copiar</span><span class="k-btn sm">Ver QR</span>
+              </div>
+              <h4 style="margin-top:16px">Suscripción</h4>
+              <div class="rw"><span class="nm">Plan Pro<em>Renueva el 12/04</em></span><span class="pill p-ok">Activa</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>Panel.</b> Ocupación real de cada clase y el código con el que entran los alumnos nuevos.</p>
+
+  <div class="shots">
+
+    <div class="shot">
+      <div class="desk">
+        <div class="desk-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>Alumnos</span></div>
+        <div class="main">
+          <div class="greet" style="font-size:20px">Tus Alumnos</div>
+          <div class="greet-s">Gestiona tu comunidad.</div>
+          <div style="display:flex;gap:8px;margin:13px 0">
+            <span style="flex:1;padding:8px 12px;border:1px solid var(--sand);border-radius:3px;font-size:11.5px;color:var(--ink-3);background:var(--bg)">Buscar alumno...</span>
+            <span class="k-btn sm" style="padding:8px 14px">Añadir Alumno</span>
+          </div>
+          <div class="rowlist">
+            <div class="rw"><span class="av">C</span><span class="nm">Camila Duarte<em>Plan 8 clases · 5 usadas</em></span><span class="pill p-ok">Activa</span></div>
+            <div class="rw"><span class="av">L</span><span class="nm">Lucía Moreno<em>Plan 4 clases · 2 usadas</em></span><span class="pill p-ok">Activa</span></div>
+            <div class="rw"><span class="av">S</span><span class="nm">Sofía Ríos<em>Plan 8 clases · vence en 3 días</em></span><span class="pill p-wait">Por vencer</span></div>
+            <div class="rw"><span class="av">M</span><span class="nm">Martín Paz<em>Sin plan activo</em></span><span class="pill p-full">Inactivo</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Alumnos.</b> Quién tiene plan, cuánto usó y a quién hay que renovarle.</p>
+    </div>
+
+    <div class="shot">
+      <div class="desk">
+        <div class="desk-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>Pagos</span></div>
+        <div class="main">
+          <div class="greet" style="font-size:20px">Pagos</div>
+          <div class="greet-s">Marzo 2026 · $ 1.284.000 cobrados</div>
+          <div class="rowlist" style="margin-top:13px">
+            <div class="rw"><span class="av">C</span><span class="nm">Camila Duarte<em>Plan 8 clases · Mercado Pago</em></span><span class="pill p-ok">Completado</span></div>
+            <div class="rw"><span class="av">L</span><span class="nm">Lucía Moreno<em>Plan 4 clases · Transferencia</em></span><span class="pill p-ok">Completado</span></div>
+            <div class="rw"><span class="av">S</span><span class="nm">Sofía Ríos<em>Plan 8 clases · Efectivo</em></span><span class="pill p-wait">Pendiente</span></div>
+            <div class="rw"><span class="av">M</span><span class="nm">Martín Paz<em>Plan 4 clases · venció el 02/03</em></span><span class="pill p-full">Vencido</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Pagos.</b> Mercado Pago, transferencia o efectivo. El recordatorio de vencimiento sale solo.</p>
+    </div>
+
+    <div class="shot">
+      <div class="desk">
+        <div class="desk-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>Notificaciones</span></div>
+        <div class="main">
+          <div class="greet" style="font-size:20px">Notificaciones</div>
+          <div class="greet-s">Avisale a tu comunidad.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:13px 0">
+            <span class="pill p-free">🌴 Feriado</span><span class="pill p-free">🔄 Cambio de profe</span>
+            <span class="pill p-free">🎉 Promoción</span><span class="pill p-free">💸 Recordatorio</span>
+          </div>
+          <div class="blk" style="padding:12px 13px">
+            <div style="font-size:11.5px;color:var(--ink-3)">Escribe el detalle de la notificación...</div>
+            <div style="font-size:11.5px;color:var(--ink);margin-top:7px">Ej. Clase suspendida por feriado</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:11px">
+            <span class="pill p-free">Todos los usuarios</span><span class="pill p-free">Alumnos específicos</span>
+          </div>
+          <div class="k-btn sm" style="margin-top:11px">Enviar</div>
+        </div>
+      </div>
+      <p class="cap"><b>Avisos.</b> A todo el estudio o a unos pocos, con plantillas listas.</p>
+    </div>
+
+    <div class="shot">
+      <div class="desk">
+        <div class="desk-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>Rutinas</span></div>
+        <div class="main">
+          <div class="greet" style="font-size:20px">Rutinas</div>
+          <div class="greet-s">34 ejercicios clásicos precargados.</div>
+          <div class="rowlist" style="margin-top:13px">
+            <div class="rw"><span class="nm">Mat · Nivel inicial<em>El Cien, Rolling Back, Single Leg Stretch…</em></span><span class="pill p-free">8 ej.</span></div>
+            <div class="rw"><span class="nm">Mat · Intermedio<em>Swan Dive, Neck Pull, Side Kick Series…</em></span><span class="pill p-free">11 ej.</span></div>
+            <div class="rw"><span class="nm">Reformer · Footwork<em>Punta, talones, The Frog…</em></span><span class="pill p-free">6 ej.</span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:11px">
+            <span class="k-btn gh sm" style="flex:1">Asignar a alumno</span><span class="k-btn sm" style="flex:1">Nueva rutina</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Rutinas.</b> Se arman del catálogo clásico y se asignan; el alumno las ve en su app.</p>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Cómo funciona</h2><span class="lbl">Las reglas</span></div>
+  <div class="flow">
+    <div class="fl">
+      <b>Cada estudio, su mundo</b>
+      <p>Todo dato lleva la marca de su institución y la base no deja cruzarlos. Un estudio nunca ve alumnos, clases ni pagos de otro.</p>
+    </div>
+    <div class="fl">
+      <b>Reservar es una sola puerta</b>
+      <p>El alumno no escribe en la tabla de reservas: llama a una función que valida identidad, cupo, plan activo y límite mensual antes de anotarlo.</p>
+    </div>
+    <div class="fl">
+      <b>La lista de espera se mueve sola</b>
+      <p>Al cancelarse un lugar, el primero de la fila que todavía tenga clases disponibles entra automáticamente, con aviso y mail.</p>
+    </div>
+    <div class="fl">
+      <b>El plan pone el techo</b>
+      <p>Cada plan define cuántas clases por mes. Cuando se agotan, los horarios siguen visibles pero ya no se puede reservar.</p>
+    </div>
+  </div>
+
+  <div class="stackrow">
+    <span>Flutter</span><span>Dart</span><span>flutter_bloc</span><span>PostgreSQL</span><span>Supabase</span>
+    <span>Row Level Security</span><span>Edge Functions</span><span>Firebase Cloud Messaging</span><span>Web Push</span>
+    <span>Mercado Pago</span><span>iOS · Android · Web · Windows · macOS</span>
+  </div>
+
+
+  <div class="sec-head" style="margin-top:52px"><h2>Otros trabajos</h2><span class="lbl">Argity</span></div>
+  <div class="access">
+    <a class="ac" href="/casos/maflex.html" target="_blank" rel="noopener">
+      <div class="who">Logística</div>
+      <div class="url">Maflex Logística</div>
+      <div class="what">Panel de despacho y app de repartidor, con seguimiento en vivo de la flota.</div>
+    </a>
+    <a class="ac" href="/casos/tasktamer.html" target="_blank" rel="noopener">
+      <div class="who">Productividad</div>
+      <div class="url">TaskTamer</div>
+      <div class="what">Tareas compartidas de un grupo, con monedas, ranking y premios.</div>
+    </a>
+    <a class="ac" href="https://argity.com" target="_blank" rel="noopener">
+      <div class="who">Estudio</div>
+      <div class="url">argity.com</div>
+      <div class="what">Todo lo que hacemos, en un solo lugar.</div>
+    </a>
+  </div>
+
+  <p class="note">Las pantallas de esta página son representaciones esquemáticas de la interfaz, con alumnos, estudios, importes y horarios inventados. No hay datos reales de ningún estudio ni de sus alumnos.</p>
+
+  <footer>
+    <span>Argity · Código que impacta</span>
+    <span>Kali-Studio-Client + Kali-Studio-Admin</span>
+  </footer>
+</section>
+
+</div>
+<a class="volver" href="/#portfolio">&larr; Volver al portfolio</a>
+<style>
+.volver{position:fixed;left:16px;bottom:16px;z-index:50;display:inline-block;
+  padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:500;text-decoration:none;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  background:var(--volver-bg,rgba(20,20,20,.82));color:var(--volver-fg,#fff);
+  border:1px solid var(--volver-bd,rgba(255,255,255,.18));
+  box-shadow:0 6px 20px -8px rgba(0,0,0,.5);transition:transform .2s}
+.volver:hover{transform:translateY(-2px)}
+@media print{.volver{display:none}}
+</style>
+</body>
+</html>

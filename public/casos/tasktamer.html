@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TaskTamer: las tareas compartidas de un grupo convertidas en un juego de monedas, ranking y premios.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TaskTamer — Argity">
+<meta property="og:description" content="TaskTamer: las tareas compartidas de un grupo convertidas en un juego de monedas, ranking y premios.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+<title>TaskTamer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<style>
+/* Monotema claro a proposito: es el mundo visual "Candy" de la app.
+   Todo color se pinta explicito para que no dependa del host. */
+:root{
+  --bg:#F6FAFE; --bg-2:#EAEEF2; --card:#FFFFFF; --card-2:#F0F4F8;
+  --ink:#171C1F; --ink-2:#564149; --ink-3:#897179;
+  --primary:#AC2471; --pink:#FF69B4; --yellow:#FFD700; --turq:#00E5FF; --lime:#32CD32;
+  --bubble:#2D3E50; --line:#DCBFC9; --line-2:#DFE3E7;
+  --d1:#00BCD4; --d2:#009688; --d3:#FFC107; --d4:#FF5722; --d5:#9C27B0;
+  --fd:"Quicksand","Trebuchet MS",sans-serif;
+  --fb:"Nunito Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --dots:radial-gradient(circle at 1px 1px, rgba(172,36,113,.10) 1.6px, transparent 0);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(760px 420px at 88% -6%, rgba(255,105,180,.20), transparent 62%),
+    radial-gradient(660px 400px at 4% 8%, rgba(0,229,255,.16), transparent 60%),
+    var(--dots);
+  background-size:auto,auto,16px 16px;
+  color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 96px}
+h1,h2,h3{margin:0;font-family:var(--fd);font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+p{margin:0}
+.eyebrow{font-family:var(--fd);font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--primary)}
+
+/* hero */
+.hero{padding:76px 0 44px}
+.hero h1{font-size:clamp(46px,8vw,90px);line-height:.95;margin-top:14px;color:var(--primary)}
+.hero h1 span{color:var(--ink)}
+.hero .sub{font-size:19px;color:var(--ink-2);max-width:540px;margin-top:20px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.chips span{font-family:var(--fd);font-size:12.5px;font-weight:700;padding:7px 15px;border-radius:999px;background:var(--card);
+  border:2px solid var(--ink);box-shadow:0 3px 0 var(--bubble);color:var(--ink)}
+
+/* secciones */
+section{padding:62px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:26px;border-bottom:2.5px dotted var(--line)}
+.sec-head h2{font-size:clamp(24px,3.2vw,33px)}
+.sec-head .eyebrow{margin-left:auto}
+
+/* telefonos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:26px}
+.ph{display:flex;flex-direction:column;gap:11px}
+.ph .shell{background:var(--card);border:3px solid var(--ink);border-radius:30px;padding:9px;box-shadow:0 7px 0 var(--bubble),0 22px 40px -22px rgba(45,62,80,.55)}
+.scr{background:var(--bg);background-image:var(--dots);background-size:16px 16px;border-radius:22px;overflow:hidden;
+  display:flex;flex-direction:column;height:466px;position:relative}
+.tt-top{padding:13px 15px 10px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.tt-top b{font-family:var(--fd);font-size:15px;font-weight:700}
+.coin{display:inline-flex;align-items:center;gap:5px;font-family:var(--fd);font-size:12px;font-weight:700;
+  background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 9px 3px 6px;box-shadow:0 2px 0 var(--bubble);color:var(--ink)}
+.coin i{width:13px;height:13px;border-radius:50%;background:#F2B705;border:1.5px solid var(--ink);display:block;flex:none}
+.tt-b{padding:0 13px 12px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden}
+.cc{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:13px 14px;box-shadow:0 4px 0 var(--bubble);
+  background-image:var(--dots);background-size:14px 14px;position:relative}
+.cc.flat{box-shadow:0 3px 0 var(--bubble)}
+.cc .t{font-family:var(--fd);font-size:15px;font-weight:700;line-height:1.25}
+.cc .d{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.45}
+.tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--fd);font-size:9.5px;font-weight:700;letter-spacing:.03em;
+  padding:3px 9px;border-radius:999px;border:2px solid var(--ink);background:var(--tagbg,var(--card-2));color:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn{display:block;text-align:center;font-family:var(--fd);font-size:13px;font-weight:700;padding:11px;border-radius:999px;
+  border:2.5px solid var(--ink);background:var(--primary);color:#fff;box-shadow:0 4px 0 var(--bubble)}
+.btn.pink{background:var(--pink);color:var(--ink)}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.turq{background:var(--turq);color:var(--ink)}
+.btn.gh{background:var(--card);color:var(--ink)}
+.btn.sm{font-size:11.5px;padding:8px}
+.inp{background:var(--card);border:2.5px solid var(--ink);border-radius:999px;padding:9px 14px;font-size:11.5px;color:var(--ink-3);box-shadow:0 3px 0 var(--bubble)}
+.tt-nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:2.5px solid var(--ink);flex:none}
+.tt-nav div{padding:9px 2px 8px;text-align:center;font-family:var(--fd);font-size:9px;font-weight:700;color:var(--ink-3)}
+.tt-nav div.on{color:var(--primary)}
+.tt-nav i{display:block;width:17px;height:17px;margin:0 auto 3px;border:2px solid currentColor;border-radius:5px}
+.tt-nav div.on i{background:var(--pink);border-color:var(--ink)}
+.cap{font-family:var(--fd);font-size:12.5px;font-weight:600;color:var(--ink-2);line-height:1.45}
+.cap b{color:var(--primary);font-weight:700}
+
+/* pila de cartas (swipe) */
+.stack{position:relative;height:214px;margin-top:2px}
+.stack .cc{position:absolute;left:0;right:0;top:0}
+.stack .s2{transform:rotate(-4deg) scale(.94);opacity:.5;top:8px}
+.stack .s3{transform:rotate(3.5deg) scale(.9);opacity:.3;top:14px}
+.swipe-hint{display:flex;justify-content:space-between;font-family:var(--fd);font-size:9.5px;font-weight:700;margin-top:8px;color:var(--ink-3)}
+.swipe-hint .r{color:var(--lime)}
+
+/* timer */
+.ring{width:128px;height:128px;margin:6px auto 0;position:relative}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:23px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* ranking */
+.rk{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:16px;border:2.5px solid var(--ink);background:var(--card);box-shadow:0 3px 0 var(--bubble)}
+.rk .pos{font-family:var(--fd);font-weight:700;font-size:13px;width:22px;color:var(--ink-3)}
+.rk .av{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:15px;flex:none;background:var(--card-2)}
+.rk .nm{font-family:var(--fd);font-weight:700;font-size:12.5px;flex:1;min-width:0}
+.rk.first{background:linear-gradient(100deg,#FFF3B0,#FFE066)}
+.gold{background:linear-gradient(90deg,#B8860B,#FFD700,#B8860B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hacker{color:#00E676;font-family:ui-monospace,monospace}
+.neon{color:#FF3BF5;text-shadow:0 0 6px rgba(255,59,245,.75)}
+
+/* tienda */
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sc{background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:10px 9px;text-align:center;box-shadow:0 3px 0 var(--bubble)}
+.sc .em{font-size:22px;line-height:1}
+.sc .nm{font-family:var(--fd);font-size:10.5px;font-weight:700;margin-top:5px}
+.sc .pr{font-family:var(--fd);font-size:9.5px;font-weight:700;color:var(--primary);margin-top:3px}
+.sc.owned{background:var(--card-2)}
+
+/* como funciona */
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:16px;margin-top:24px}
+.hw{background:var(--card);border:2.5px solid var(--ink);border-radius:22px;padding:20px;box-shadow:0 5px 0 var(--bubble)}
+.hw .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ink);
+  background:var(--hc,var(--pink));font-family:var(--fd);font-weight:700;font-size:14px;margin-bottom:11px}
+.hw h3{font-size:17px;margin-bottom:6px}
+.hw p{font-size:14px;color:var(--ink-2);line-height:1.5}
+.stackrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.stackrow span{font-family:var(--fd);font-size:12.5px;font-weight:700;padding:6px 13px;border:2px solid var(--ink);border-radius:999px;background:var(--card);box-shadow:0 2px 0 var(--bubble)}
+footer{margin-top:52px;padding-top:20px;border-top:2.5px dotted var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-family:var(--fd);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+
+/* Reset minimo: en el artifact lo ponia el contenedor; sirviendolo solo va aca. */
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">App de grupo · Argity</div>
+  <h1>Task<span>Tamer</span></h1>
+  <p class="sub">Las tareas compartidas de un grupo, convertidas en juego: se deslizan como cartas, se cronometran, pagan monedas y suben en el ranking.</p>
+  <div class="chips">
+    <span>Flutter</span><span>Supabase</span><span>Español / English</span><span>8 pantallas</span><span>6.581 líneas</span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><h2>La app</h2><span class="eyebrow">Android · diseño Candy</span></div>
+
+  <div class="grid">
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>TaskTamer</b></div>
+        <div class="tt-b">
+          <div style="text-align:center;padding:14px 0 8px">
+            <div style="font-size:44px;line-height:1">🍬</div>
+            <div style="font-family:var(--fd);font-weight:700;font-size:20px;margin-top:8px">Bienvenido de nuevo</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:3px">Inicia sesión para continuar</div>
+          </div>
+          <div class="inp">Correo electrónico</div>
+          <div class="inp">Contraseña</div>
+          <div class="btn" style="margin-top:4px">Iniciar sesión</div>
+          <div style="text-align:center;font-size:11px;color:var(--ink-2);margin-top:8px">¿No tienes una cuenta? Regístrate</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Acceso.</b> Cuenta propia, y después el grupo.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>Tus Grupos</b><span class="coin"><i></i>2.450</span></div>
+        <div class="tt-b">
+          <div class="cc">
+            <div class="t">Casa Belgrano</div>
+            <div class="d">4 miembros · 12 tareas activas</div>
+            <div class="tags"><span class="tag" style="--tagbg:var(--lime)">ACTIVO</span><span class="tag">CÓDIGO: 7K2M9</span></div>
+          </div>
+          <div class="cc flat">
+            <div class="t">Oficina</div>
+            <div class="d">6 miembros · 5 tareas activas</div>
+          </div>
+          <div class="btn pink sm">Crear un nuevo grupo</div>
+          <div class="btn gh sm">Tengo un código de invitación</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Grupos.</b> Se entra con un <b>código de invitación</b>; las monedas del grupo son suyas.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>Tareas</b><span class="coin"><i></i>2.450</span></div>
+        <div class="tt-b">
+          <div class="stack">
+            <div class="cc s3"><div class="t">Sacar la basura</div><div class="d">Todas las noches antes de las 22</div></div>
+            <div class="cc s2"><div class="t">Pasar el trapo</div><div class="d">Cocina y baño</div></div>
+            <div class="cc" style="border-color:var(--d4)">
+              <div class="tags" style="margin:0 0 9px"><span class="tag" style="--tagbg:var(--d4);color:#fff">DIFICULTAD 4.5x</span></div>
+              <div class="t">Limpiar el horno</div>
+              <div class="d">El de arriba, con desengrasante. Sacar las bandejas primero.</div>
+              <div class="tags"><span class="tag">REUTILIZABLE</span><span class="tag" style="--tagbg:var(--turq)">SEMANAL</span></div>
+              <div style="font-size:30px;text-align:center;margin-top:8px">🫠</div>
+            </div>
+          </div>
+          <div class="swipe-hint"><span>← SALTEAR</span><span class="r">EMPEZAR →</span></div>
+        </div>
+        <div class="tt-nav">
+          <div class="on"><i></i>Tareas</div><div><i></i>Ranking</div><div><i></i>Premios</div><div><i></i>Ajustes</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Tareas.</b> Se deslizan como cartas. A la derecha arranca el cronómetro.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>Tarea en Progreso</b></div>
+        <div class="tt-b">
+          <div class="cc" style="text-align:center">
+            <div class="t">Limpiar el horno</div>
+            <div class="ring">
+              <svg viewBox="0 0 120 120" width="128" height="128" role="img" aria-label="Cronómetro de la tarea en curso">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#DFE3E7" stroke-width="11"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#FF5722" stroke-width="11" stroke-linecap="round"
+                        stroke-dasharray="327" stroke-dashoffset="118"/>
+              </svg>
+              <span class="lbl">14:32</span>
+            </div>
+            <div style="font-family:var(--fd);font-size:10.5px;font-weight:700;color:var(--ink-3);letter-spacing:.1em;margin-top:8px">TIEMPO TRANSCURRIDO</div>
+            <div class="tags" style="justify-content:center"><span class="tag" style="--tagbg:var(--yellow)">≈ 650 🪙</span><span class="tag" style="--tagbg:var(--d4);color:#fff">4.5x</span></div>
+          </div>
+          <div class="btn lime sm">Completar Tarea</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="btn gh sm">Pausar</div><div class="btn gh sm">Abandonar</div>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Cronómetro.</b> 10 monedas por minuto, multiplicadas por la dificultad.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>&nbsp;</b></div>
+        <div class="tt-b" style="justify-content:center;text-align:center">
+          <div style="font-size:56px;line-height:1">🤑</div>
+          <div style="font-family:var(--fd);font-weight:700;font-size:24px;color:var(--primary);margin-top:10px">¡Tarea Completada!</div>
+          <div class="cc" style="margin-top:10px">
+            <div style="font-family:var(--fd);font-weight:700;font-size:34px;letter-spacing:-.02em">+650</div>
+            <div style="font-family:var(--fd);font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.1em">MONEDAS GANADAS</div>
+            <div class="d" style="margin-top:7px">14 min 32 s · dificultad 4.5x</div>
+          </div>
+          <div class="btn" style="margin-top:12px">¡Genial!</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Recompensa.</b> Confeti, vibración y las monedas al bolsillo.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>Ranking</b><span class="coin"><i></i>2.450</span></div>
+        <div class="tt-b">
+          <div class="rk first"><span class="pos">#1</span><span class="av">🔥</span><span class="nm neon">Sofi</span><span class="coin"><i></i>8.120</span></div>
+          <div class="rk"><span class="pos">#2</span><span class="av">🐙</span><span class="nm gold">Mati</span><span class="coin"><i></i>6.340</span></div>
+          <div class="rk"><span class="pos">#3</span><span class="av">🙈</span><span class="nm hacker">Nico</span><span class="coin"><i></i>4.905</span></div>
+          <div class="rk"><span class="pos">#4</span><span class="av">🐢</span><span class="nm">Vale</span><span class="coin"><i></i>2.450</span></div>
+          <div class="cc flat" style="padding:10px 11px">
+            <div style="font-family:var(--fd);font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--ink-3)">ESTA SEMANA</div>
+            <svg viewBox="0 0 210 62" style="width:100%;height:auto;margin-top:6px" role="img" aria-label="Monedas ganadas por día de la semana">
+              <g stroke="#DFE3E7" stroke-width="1"><path d="M0 16H210M0 34H210M0 52H210"/></g>
+              <polyline points="8,48 41,38 74,42 107,22 140,28 173,12 202,20" fill="none" stroke="#AC2471" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="8,54 41,50 74,44 107,46 140,34 173,38 202,30" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="202" cy="20" r="4" fill="#AC2471"/><circle cx="202" cy="30" r="4" fill="#00E5FF"/>
+            </svg>
+          </div>
+        </div>
+        <div class="tt-nav">
+          <div><i></i>Tareas</div><div class="on"><i></i>Ranking</div><div><i></i>Premios</div><div><i></i>Ajustes</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Ranking.</b> Quién va ganando, con su avatar y su estilo de nombre comprados.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>Premios</b><span class="coin"><i></i>2.450</span></div>
+        <div class="tt-b">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <div class="tag" style="--tagbg:var(--pink);justify-content:center;padding:6px">ESTILOS DE NOMBRE</div>
+            <div class="tag" style="justify-content:center;padding:6px">AVATARES</div>
+          </div>
+          <div class="shop">
+            <div class="sc owned"><div class="nm">Básico</div><div class="pr">EQUIPADO</div></div>
+            <div class="sc"><div class="nm hacker">Hacker</div><div class="pr">1.500 🪙</div></div>
+            <div class="sc"><div class="nm gold">Rey Dorado</div><div class="pr">5.000 🪙</div></div>
+            <div class="sc"><div class="nm neon">Neón</div><div class="pr">10.000 🪙</div></div>
+            <div class="sc"><div class="nm" style="color:#FF5722">Llamas</div><div class="pr">20.000 🪙</div></div>
+            <div class="sc"><div class="nm" style="background:linear-gradient(90deg,#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6);-webkit-background-clip:text;background-clip:text;color:transparent">Arcoíris</div><div class="pr">30.000 🪙</div></div>
+          </div>
+        </div>
+        <div class="tt-nav">
+          <div><i></i>Tareas</div><div><i></i>Ranking</div><div class="on"><i></i>Premios</div><div><i></i>Ajustes</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Tienda.</b> 10 estilos de nombre y 12 avatares, de 1.500 a 50.000 monedas.</p>
+    </div>
+
+    <div class="ph">
+      <div class="shell"><div class="scr">
+        <div class="tt-top"><b>Ajustes</b></div>
+        <div class="tt-b">
+          <div class="cc flat"><div class="t" style="font-size:13px">Cuenta y Grupos</div><div class="d">Cambiar de grupo activo, crear o unirse</div></div>
+          <div class="cc flat"><div class="t" style="font-size:13px">Mis Grupos</div><div class="d">Casa Belgrano · Oficina</div></div>
+          <div class="cc flat"><div class="t" style="font-size:13px">Seguridad</div></div>
+          <div class="cc flat"><div class="t" style="font-size:13px">Idioma</div><div class="d">Español · English</div></div>
+          <div class="btn gh sm" style="margin-top:auto">Cerrar sesión</div>
+        </div>
+        <div class="tt-nav">
+          <div><i></i>Tareas</div><div><i></i>Ranking</div><div><i></i>Premios</div><div class="on"><i></i>Ajustes</div>
+        </div>
+      </div></div>
+      <p class="cap"><b>Ajustes.</b> Traducida a dos idiomas, con tema claro y oscuro.</p>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Cómo funciona</h2><span class="eyebrow">El bucle</span></div>
+  <div class="how">
+    <div class="hw" style="--hc:var(--turq)">
+      <span class="n">1</span>
+      <h3>Un grupo, un código</h3>
+      <p>Alguien crea el grupo y reparte el código de invitación. Las tareas y el ranking viven ahí adentro.</p>
+    </div>
+    <div class="hw" style="--hc:var(--pink)">
+      <span class="n">2</span>
+      <h3>Cartas, no listas</h3>
+      <p>Las tareas se deslizan. Izquierda saltea, derecha arranca. Cada tarea tiene una dificultad de 1x a 5x, con su color y su emoji.</p>
+    </div>
+    <div class="hw" style="--hc:var(--yellow)">
+      <span class="n">3</span>
+      <h3>Se cobra por minuto</h3>
+      <p>10 monedas por minuto trabajado, multiplicadas por la dificultad. El cronómetro se pausa y sigue en segundo plano.</p>
+    </div>
+    <div class="hw" style="--hc:var(--lime)">
+      <span class="n">4</span>
+      <h3>Se gasta en presumir</h3>
+      <p>Las monedas no compran nada útil: compran estilos de nombre y avatares animados que el resto del grupo ve en el ranking.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Detalles</h2><span class="eyebrow">Lo que hay debajo</span></div>
+  <div class="how">
+    <div class="hw" style="--hc:var(--turq)">
+      <h3>Tareas que vuelven</h3>
+      <p>Una tarea puede ser de única vez o reutilizable, y reiniciarse al instante, cada día o cada semana.</p>
+    </div>
+    <div class="hw" style="--hc:var(--pink)">
+      <h3>No se pierde el hilo</h3>
+      <p>El cronómetro sigue con la app cerrada y avisa por notificación. Cada acierto vibra.</p>
+    </div>
+    <div class="hw" style="--hc:var(--yellow)">
+      <h3>Dos monederos</h3>
+      <p>Las monedas del grupo miden quién trabajó ahí. Las globales, acumuladas en todos los grupos, son las que compran premios.</p>
+    </div>
+    <div class="hw" style="--hc:var(--lime)">
+      <h3>Sistema de diseño propio</h3>
+      <p>Botones, tarjetas, chips y barras hechos a mano: bordes gruesos, sombra dura y fondo de lunares. Quicksand y Nunito Sans.</p>
+    </div>
+  </div>
+
+  <div class="stackrow">
+    <span>Flutter</span><span>Dart</span><span>Cubit / Bloc</span><span>Supabase</span><span>Row Level Security</span>
+    <span>flutter_card_swiper</span><span>fl_chart</span><span>Lottie</span><span>Notificaciones locales</span><span>Vibración</span><span>i18n es/en</span>
+  </div>
+
+  <footer>
+    <span>Argity · Código que impacta</span>
+    <span>task_tamer</span>
+  </footer>
+</section>
+
+</div>
+<a class="volver" href="/#portfolio">&larr; Volver al portfolio</a>
+<style>
+.volver{position:fixed;left:16px;bottom:16px;z-index:50;display:inline-block;
+  padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:500;text-decoration:none;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  background:var(--volver-bg,rgba(20,20,20,.82));color:var(--volver-fg,#fff);
+  border:1px solid var(--volver-bd,rgba(255,255,255,.18));
+  box-shadow:0 6px 20px -8px rgba(0,0,0,.5);transition:transform .2s}
+.volver:hover{transform:translateY(-2px)}
+@media print{.volver{display:none}}
+</style>
+</body>
+</html>
