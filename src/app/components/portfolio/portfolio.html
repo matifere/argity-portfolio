@@ -107,24 +107,32 @@
       
       <!-- TaskTamer -->
       <a appScrollAnimation href="/casos/tasktamer.html"
-         class="reveal-up delay-100 group relative rounded-[32px] overflow-hidden bg-white/5 border border-white/10 p-10 min-h-[400px] flex flex-col hover:border-blue-500/50 transition-colors no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
-        <div class="flex justify-between items-start mb-auto">
-          <div class="w-14 h-14 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center transition-transform group-hover:scale-110">
-            <span class="material-symbols-outlined text-[28px]">task_alt</span>
-          </div>
-          <span class="px-3 py-1 bg-white/5 rounded-full text-xs font-mono text-white/50">Productividad</span>
+         class="reveal-up delay-100 group relative rounded-[32px] overflow-hidden bg-white/5 border border-white/10 flex flex-col lg:flex-row min-h-[400px] no-underline hover:border-primary/50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+
+        <!-- Logo Side -->
+        <div class="lg:w-2/5 relative overflow-hidden bg-black/50 flex items-center justify-center p-12">
+          <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-black z-0"></div>
+          <img alt="TaskTamer Logo" class="relative z-10 w-full max-w-[220px] object-contain drop-shadow-[0_0_40px_rgba(238,43,124,0.35)] transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-2" src="tasktamer-logo.png">
         </div>
-        
-        <div>
-          <h3 class="font-display text-3xl font-bold text-white mb-4 mt-8">TaskTamer</h3>
-          <p class="font-sans text-muted-foreground leading-relaxed mb-6">
+
+        <!-- Content Side -->
+        <div class="lg:w-3/5 p-10 md:p-14 flex flex-col justify-center">
+          <div class="flex items-center gap-4 mb-8">
+            <span class="px-4 py-1.5 bg-primary/20 text-primary rounded-full text-xs font-mono font-bold tracking-widest uppercase">Productividad</span>
+          </div>
+
+          <h3 class="font-display text-4xl font-bold text-white mb-6">TaskTamer</h3>
+
+          <p class="font-sans text-lg text-muted-foreground leading-relaxed mb-8">
             Una herramienta de gestión de tareas y flujos de trabajo orientada a equipos ágiles. Permite orquestar proyectos complejos con tableros interactivos y altísima velocidad gracias a su motor.
           </p>
+
           <div class="flex gap-2">
             <span class="text-xs font-mono bg-white/10 text-white/70 px-2 py-1 rounded">Flutter</span>
             <span class="text-xs font-mono bg-white/10 text-white/70 px-2 py-1 rounded">Supabase</span>
           </div>
-          <div class="flex items-center gap-2 mt-6 text-blue-400 font-display font-bold">
+
+          <div class="flex items-center gap-2 mt-8 text-primary font-display font-bold">
             Ver las pantallas
             <span class="material-symbols-outlined text-[20px] group-hover:translate-x-1 transition-transform duration-500">arrow_forward</span>
           </div>
